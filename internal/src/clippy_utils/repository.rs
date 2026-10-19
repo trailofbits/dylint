@@ -1,6 +1,15 @@
-use crate::{clone, env, git2::Repository, home};
+use crate::{
+    clone, env,
+    git2::{Oid, Repository},
+    home,
+};
 use anyhow::{Context, Result, anyhow, ensure};
-use std::{cell::RefCell, env::var_os, path::PathBuf, rc::Rc};
+use std::{
+    cell::RefCell,
+    env::var_os,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 use tempfile::{TempDir, tempdir};
 
 const RUST_CLIPPY_URL: &str = "https://github.com/rust-lang/rust-clippy";
@@ -30,8 +39,8 @@ pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
                 "DYLINT_CLIPPY_REPO contains `{}`, which is not absolute",
                 path.display()
             );
-            // EricLiu2000: Revision searches change HEAD and the worktree. Keep the supplied
-            // repository unchanged, and clone only from its local object database.
+            // EricLiu2000: Keep the supplied repository unchanged, and clone only from its
+            // local object database.
             let source = Repository::open(&path).with_context(|| {
                 format!(
                     "{} must point to a Git repository: `{}`",
@@ -62,6 +71,18 @@ pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
     })
 }
 
+/// Reads a UTF-8 file from a commit without changing HEAD or the working tree.
+pub fn file_at_revision(repository: &Repository, rev: Oid, path: &Path) -> Result<String> {
+    (|| -> Result<String> {
+        let commit = repository.find_commit(rev)?;
+        let tree = commit.tree()?;
+        let entry = tree.get_path(path)?;
+        let blob = repository.find_blob(entry.id())?;
+        Ok(std::str::from_utf8(blob.content())?.to_owned())
+    })()
+    .with_context(|| format!("Could not read `{}` at revision `{rev}`", path.display()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,7 +90,6 @@ mod tests {
     use std::{
         env::current_exe,
         fs::{create_dir, read_to_string, write},
-        path::Path,
         process::Command,
     };
 
