@@ -101,17 +101,16 @@ struct Finder<'a, 'tcx> {
     cx: &'a LateContext<'tcx>,
     seen: HashSet<LocalDefId>,
     #[rustfmt::skip] // https://github.com/rust-lang/rustfmt/issues/6180
-    /// The list of callees encountered during a preorder traversal of the body.
+    /// Distinct callees in order of first occurrence during a preorder traversal of the body.
     ///
     /// Each element stores:
     ///
     /// - The `LocalDefId` of the callee
     /// - The `Span` of the call site
     ///
-    /// This ordering is significant: the first occurrence of a callee defines how constraints
-    /// between callees are derived. For example, if calls appear in the order `bar()`, then
-    /// `baz()`, this produces the ordering constraint `bar` must come before `baz` when functions
-    /// are arranged in the module.
+    /// This order determines proposed constraints between callees. For example, calls to `bar()`
+    /// followed by `baz()` propose that `bar` be defined before `baz`. A cycle may cause the
+    /// constraint to be rejected.
     ///
     /// The `Span` is later used to produce more precise diagnostics; if a function is out of order,
     /// we can point to the exact call site that implies the constraint.
@@ -151,7 +150,6 @@ impl<'tcx> Visitor<'tcx> for Finder<'_, 'tcx> {
             });
         }
 
-        // keep traversing
         intravisit::walk_expr(self, ex);
     }
 }
@@ -561,7 +559,7 @@ fn ui() {
     dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
 }
 
-// smoelius: False negative.
+// False negative: `bar` has an attribute macro and appears before its caller, `foo`.
 #[test]
 fn ui_attr() {
     dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui_attr");
