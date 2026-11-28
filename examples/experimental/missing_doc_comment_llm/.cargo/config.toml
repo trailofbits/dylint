@@ -1,5 +1,6 @@
 [build]
 target-dir = "../../../target/examples"
+rustflags = ["-Zcrate-attr=feature(default_field_values)", "-Aunused-features"]
 
 [target.'cfg(all())']
 linker = "dylint-link"
