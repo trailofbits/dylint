@@ -3,24 +3,11 @@
 
 // A list of available compiler crates can be found here:
 // https://doc.rust-lang.org/nightly/nightly-rustc/
-extern crate rustc_arena;
-extern crate rustc_ast;
-extern crate rustc_ast_pretty;
-extern crate rustc_data_structures;
-extern crate rustc_errors;
 extern crate rustc_hir;
-extern crate rustc_hir_pretty;
-extern crate rustc_index;
-extern crate rustc_infer;
-extern crate rustc_lexer;
-extern crate rustc_middle;
-extern crate rustc_mir_dataflow;
-extern crate rustc_parse;
-extern crate rustc_span;
-extern crate rustc_target;
-extern crate rustc_trait_selection;
 
-use rustc_lint::LateLintPass;
+use clippy_utils::source::snippet_opt;
+use rustc_hir::Expr;
+use rustc_lint::{LateContext, LateLintPass};
 
 dylint_linting::declare_late_lint! {
     /// ### What it does
@@ -50,6 +37,10 @@ dylint_linting::declare_late_lint! {
 impl<'tcx> LateLintPass<'tcx> for FillMeIn {
     // A list of things you might check can be found here:
     // https://doc.rust-lang.org/stable/nightly-rustc/rustc_lint/trait.LateLintPass.html
+
+    fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {
+        let _: Option<_> = snippet_opt(cx, expr.span);
+    }
 }
 
 #[test]
