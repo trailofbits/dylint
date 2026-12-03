@@ -207,21 +207,15 @@ fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
 
         assert!(!target_directory.join("dylint/libraries").exists());
 
-        let copied_library_directory = if copy_with_dylint_link {
-            build_directory.path().join("release")
-        } else {
-            libraries_directory.path().join(&toolchain).join("release")
-        };
+        let release_directory = libraries_directory.path().join(&toolchain).join("release");
         assert!(
-            copied_library_directory
+            release_directory
                 .join(library_filename_with_toolchain(
                     "collapsible_unwrap",
                     &toolchain,
                 ))
                 .is_file()
         );
-
-        let release_directory = libraries_directory.path().join(&toolchain).join("release");
         assert!(
             release_directory
                 .join(library_plain_filename("collapsible_unwrap"))
