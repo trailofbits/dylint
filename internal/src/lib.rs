@@ -21,8 +21,8 @@ pub mod examples;
 
 mod filename;
 pub use filename::{
-    library_filename_with_toolchain, library_plain_filename, parse_path_with_toolchain,
-    parse_plain_path,
+    library_filename_with_toolchain, library_path_with_toolchain, library_plain_filename,
+    parse_path_with_toolchain, parse_plain_path,
 };
 
 #[cfg(feature = "git")]
