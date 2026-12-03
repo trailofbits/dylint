@@ -3,7 +3,7 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use cargo_metadata::{Error, Metadata, MetadataCommand, Package as MetadataPackage, TargetKind};
 use cargo_util_schemas::manifest::{StringOrVec, TomlDetailedDependency};
 use dylint_internal::{
-    CommandExt, cargo, config, env, library_filename_with_toolchain, library_plain_filename,
+    CommandExt, cargo, config, env, library_path_with_toolchain, library_plain_filename,
     link::copy_library,
     rustup::{SanitizeEnvironment, active_toolchain},
 };
@@ -469,8 +469,6 @@ fn target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
 }
 
 pub fn build_library(opts: &opts::Dylint, package: &Package) -> Result<PathBuf> {
-    let target_dir = package.target_directory();
-
     let path = package.library_path_with_toolchain();
 
     if !opts.library_selection().no_build {
@@ -482,7 +480,11 @@ pub fn build_library(opts: &opts::Dylint, package: &Package) -> Result<PathBuf> 
             .sanitize_environment()
             .env_remove(env::RUSTFLAGS)
             .current_dir(&package.root)
-            .args(["--release", "--target-dir", &target_dir.to_string_lossy()])
+            .args([
+                "--release",
+                "--target-dir",
+                &package.target_directory.to_string_lossy(),
+            ])
             .success()?;
 
         let path_with_toolchain = copy_library(
@@ -510,22 +512,18 @@ pub fn build_library(opts: &opts::Dylint, package: &Package) -> Result<PathBuf> 
 
 impl Package {
     pub fn library_path_with_toolchain(&self) -> PathBuf {
-        self.target_directory()
-            .join("release")
-            .join(library_filename_with_toolchain(
-                &self.lib_name,
-                &self.toolchain,
-            ))
+        library_path_with_toolchain(
+            &self.target_directory,
+            "release",
+            &self.lib_name,
+            &self.toolchain,
+        )
     }
 
     pub fn library_plain_path(&self) -> PathBuf {
-        self.target_directory()
+        self.target_directory
             .join("release")
             .join(library_plain_filename(&self.lib_name))
-    }
-
-    pub fn target_directory(&self) -> PathBuf {
-        self.target_directory.clone()
     }
 }
 

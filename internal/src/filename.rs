@@ -1,4 +1,7 @@
-use std::{env::consts, path::Path};
+use std::{
+    env::consts,
+    path::{Path, PathBuf},
+};
 
 #[must_use]
 pub fn library_plain_filename(name: &str) -> String {
@@ -17,6 +20,19 @@ pub fn parse_plain_path(path: &Path) -> Option<String> {
     let file_stem = s.strip_suffix(consts::DLL_SUFFIX)?;
     let lib_name = file_stem.strip_prefix(consts::DLL_PREFIX)?;
     Some(lib_name.to_owned())
+}
+
+/// Returns the path of a Dylint library in a Cargo target directory.
+#[must_use]
+pub fn library_path_with_toolchain(
+    target_directory: &Path,
+    profile: &str,
+    name: &str,
+    toolchain: &str,
+) -> PathBuf {
+    target_directory
+        .join(profile)
+        .join(library_filename_with_toolchain(name, toolchain))
 }
 
 /// Returns the filename of a Dylint library.

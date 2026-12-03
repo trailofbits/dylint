@@ -1,6 +1,6 @@
 use crate::{
-    env, library_filename_with_toolchain, library_plain_filename, parse_plain_path,
-    rustup::active_toolchain,
+    env, library_filename_with_toolchain, library_path_with_toolchain, library_plain_filename,
+    parse_plain_path, rustup::active_toolchain,
 };
 use anyhow::{Context, Result, anyhow};
 use regex::Regex;
@@ -37,13 +37,16 @@ pub fn debug_path_with_toolchain(dir: &Path, name: &str, toolchain: &str) -> Res
     let metadata = crate::cargo::metadata(dir)?;
 
     if env::enabled(env::DYLINT_LINK_ENABLE_COPY_LIBRARY) {
-        let debug_dir = metadata
+        let target_directory = metadata
             .build_directory
             .as_ref()
-            .unwrap_or(&metadata.target_directory)
-            .join("debug");
-        let path_with_toolchain = debug_dir.join(library_filename_with_toolchain(name, toolchain));
-        Ok(path_with_toolchain.into_std_path_buf())
+            .unwrap_or(&metadata.target_directory);
+        Ok(library_path_with_toolchain(
+            target_directory.as_std_path(),
+            "debug",
+            name,
+            toolchain,
+        ))
     } else {
         let debug_dir = metadata.target_directory.join("debug");
         let plain_path = debug_dir.join(library_plain_filename(name));
