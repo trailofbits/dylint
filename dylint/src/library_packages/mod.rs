@@ -16,13 +16,13 @@ use std::path::{Path, PathBuf, absolute};
 #[path = "cargo_cli/mod.rs"]
 mod impl_;
 
-use impl_::{GlobalContext, PackageId, SourceId, dependency_source_id_and_root};
+use impl_::{GlobalContext, PackageId, SourceId, dependency_source_id_and_root, pkg_dir};
 
 type Object = serde_json::Map<String, serde_json::Value>;
 
 #[derive(Clone, Debug)]
 pub struct Package {
-    /// Directory where the package's libraries are built, including the toolchain subdirectory
+    /// Directory where the package's libraries are built
     target_directory: PathBuf,
     /// Path to the package's directory
     pub root: PathBuf,
@@ -370,7 +370,13 @@ fn library_package(
         let package_id = package_id(&package, source_id.clone());
         let lib_name = package_library_name(&package)?;
         let toolchain = active_toolchain(&path)?;
-        let target_directory = library_package_target_directory(metadata, &toolchain)?;
+        let target_directory = library_package_target_directory(
+            metadata,
+            &package,
+            &toolchain,
+            &path,
+            details.git.as_deref(),
+        )?;
         packages.push(Package {
             target_directory,
             root: path,
@@ -451,7 +457,13 @@ pub fn package_library_name(package: &MetadataPackage) -> Result<String> {
 }
 
 /// Returns the Cargo target directory for a library package in the workspace being linted.
-pub fn library_package_target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
+pub fn library_package_target_directory(
+    metadata: &Metadata,
+    package: &MetadataPackage,
+    toolchain: &str,
+    package_root: &Path,
+    git: Option<&str>,
+) -> Result<PathBuf> {
     let dylint_libraries_dir = if let Some(path) = std::env::var_os(env::DYLINT_LIBRARIES_DIR) {
         let path = PathBuf::from(path);
         ensure!(
@@ -466,17 +478,30 @@ pub fn library_package_target_directory(metadata: &Metadata, toolchain: &str) ->
             .join("dylint/libraries")
             .into_std_path_buf()
     };
-    Ok(library_package_target_directory_inner(
+    library_package_target_directory_inner(
         &dylint_libraries_dir,
+        package,
         toolchain,
-    ))
+        package_root,
+        git,
+    )
 }
 
 pub fn library_package_target_directory_inner(
     libraries_dir: impl AsRef<Path>,
+    package: &MetadataPackage,
     toolchain: &str,
-) -> PathBuf {
-    libraries_dir.as_ref().join(toolchain)
+    package_root: impl AsRef<Path>,
+    git: Option<&str>,
+) -> Result<PathBuf> {
+    let pkg_dir = pkg_dir(
+        package.name.as_str(),
+        &package.version,
+        toolchain,
+        package_root,
+        git,
+    )?;
+    Ok(libraries_dir.as_ref().join(pkg_dir))
 }
 
 pub fn build_library(opts: &opts::Dylint, package: &Package) -> Result<PathBuf> {
