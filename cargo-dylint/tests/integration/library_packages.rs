@@ -1,10 +1,14 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use dylint_internal::{
-    CommandExt, cargo, env, library_filename_with_toolchain, library_plain_filename,
+    CommandExt, cargo, env, library_path_with_toolchain, library_plain_filename,
     packaging::isolate, rustup::active_toolchain, testing::copy_dir,
 };
 use predicates::prelude::*;
-use std::{fs::OpenOptions, io::Write, path::Path};
+use std::{
+    fs::OpenOptions,
+    io::Write,
+    path::{Path, PathBuf},
+};
 use tempfile::{tempdir, tempdir_in};
 
 // smoelius: "Separate lints into categories" commit
@@ -121,15 +125,24 @@ fn library_packages_in_dylint_toml() {
         temp_fixture.path(),
     )
     .unwrap();
+    let target_directory = temp_fixture.path().join("target");
 
     cargo_bin_cmd!("cargo-dylint")
         .current_dir(&temp_fixture)
+        .env(env::CARGO_TARGET_DIR, &target_directory)
+        .env_remove(env::DYLINT_LIBRARIES_DIR)
         .args(["dylint", "--all"])
         .assert()
         .success()
         .stderr(predicate::str::contains(
             "\nwarning: `unwrap`s that could be combined\n",
         ));
+
+    let library_path = library_path(
+        target_directory.join("dylint/libraries"),
+        "../examples/restriction/collapsible_unwrap",
+    );
+    assert!(library_path.is_file(), "{}", library_path.display());
 }
 
 #[test]
@@ -165,24 +178,25 @@ fn libraries_dir_with_configured_build_directory_and_dylint_link() {
 }
 
 fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
-    let libraries_directory = tempdir().unwrap();
+    let libraries_dir = tempdir().unwrap();
     let build_directory = tempdir().unwrap();
-    let toolchain =
-        active_toolchain(Path::new("../examples/restriction/collapsible_unwrap")).unwrap();
+    let library_path = library_path(&libraries_dir, "../examples/restriction/collapsible_unwrap");
+    let library_plain_path =
+        library_path.with_file_name(library_plain_filename("collapsible_unwrap"));
     for first_build in [true, false] {
-        let fixture = tempdir_in("../fixtures").unwrap();
+        let temp_fixture = tempdir_in("../fixtures").unwrap();
         copy_dir(
             Path::new("../fixtures/library_packages_in_dylint_toml"),
-            fixture.path(),
+            temp_fixture.path(),
         )
         .unwrap();
-        let target_directory = fixture.path().join("target");
+        let target_directory = temp_fixture.path().join("target");
 
         let mut command = cargo_bin_cmd!("cargo-dylint");
         command
-            .current_dir(&fixture)
+            .current_dir(&temp_fixture)
             .env(env::CARGO_TARGET_DIR, &target_directory)
-            .env(env::DYLINT_LIBRARIES_DIR, libraries_directory.path())
+            .env(env::DYLINT_LIBRARIES_DIR, libraries_dir.path())
             .env(
                 env::DYLINT_LINK_ENABLE_COPY_LIBRARY,
                 if copy_with_dylint_link { "1" } else { "0" },
@@ -207,21 +221,23 @@ fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
 
         assert!(!target_directory.join("dylint/libraries").exists());
 
-        let release_directory = libraries_directory.path().join(&toolchain).join("release");
+        assert!(library_path.is_file(), "{}", library_path.display());
         assert!(
-            release_directory
-                .join(library_filename_with_toolchain(
-                    "collapsible_unwrap",
-                    &toolchain,
-                ))
-                .is_file()
-        );
-        assert!(
-            release_directory
-                .join(library_plain_filename("collapsible_unwrap"))
-                .is_file()
+            library_plain_path.is_file(),
+            "{}",
+            library_plain_path.display()
         );
     }
+}
+
+fn library_path(libraries_dir: impl AsRef<Path>, package_root: impl AsRef<Path>) -> PathBuf {
+    let package_root = dunce::canonicalize(package_root).unwrap();
+    let metadata = cargo::metadata(&package_root).unwrap();
+    let package = cargo::package_with_root(&metadata, &package_root).unwrap();
+    let toolchain = active_toolchain(&package_root).unwrap();
+    let target_directory =
+        dylint::__library_package_target_directory_inner(libraries_dir, &toolchain);
+    library_path_with_toolchain(&target_directory, "release", &package.name, &toolchain)
 }
 
 #[test]

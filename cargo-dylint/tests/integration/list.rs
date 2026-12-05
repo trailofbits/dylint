@@ -10,7 +10,7 @@ use assert_cmd::{
 use dylint_internal::{
     CommandExt, cargo,
     clippy_utils::{set_clippy_utils_dependency_revision, set_toolchain_channel},
-    library_filename_with_toolchain,
+    library_filename_with_toolchain, library_path_with_toolchain,
     link::debug_path_with_active_toolchain,
     msrv,
     rustup::{SanitizeEnvironment, active_toolchain},
@@ -20,7 +20,7 @@ use predicates::prelude::*;
 use std::{
     ffi::OsStr,
     fmt::Write as _,
-    fs::{OpenOptions, create_dir_all},
+    fs::OpenOptions,
     io::Write,
     path::{Path, PathBuf},
 };
@@ -59,9 +59,13 @@ fn metadata_and_lib_path_are_deduplicated() {
         .assert()
         .success();
 
-    let library_path = target_libraries_directory(manifest_dir.path(), &toolchain)
-        .unwrap()
-        .join(library_filename_with_toolchain("fill_me_in", &toolchain));
+    let target_directory = dylint::__library_package_target_directory(
+        &cargo::metadata(manifest_dir.path()).unwrap(),
+        &toolchain,
+    )
+    .unwrap();
+    let library_path =
+        library_path_with_toolchain(&target_directory, "release", "fill_me_in", &toolchain);
 
     cargo_bin_cmd!("cargo-dylint")
         .current_dir(&manifest_dir)
@@ -282,29 +286,31 @@ fn relative_path() {
     )
     .unwrap();
 
-    let libraries_dir = target_libraries_directory(tempdirs.2.path(), &toolchain).unwrap();
-
-    // smoelius: `libraries_dir` might not exist yet.
-    create_dir_all(&libraries_dir).unwrap();
-
-    let canonical_path = libraries_dir.canonicalize().unwrap();
-
-    // smoelius: On Windows, `tempdir.path()` must be canonicalized to ensure it has a path
-    // prefix. Otherwise, the call to `strip_prefix` could fail.
-    let relative_path = canonical_path
-        .strip_prefix(tempdirs.2.path().canonicalize().unwrap())
-        .unwrap();
-
-    cargo_bin_cmd!("cargo-dylint")
+    let assert = cargo_bin_cmd!("cargo-dylint")
         .current_dir(&tempdirs.2)
         .args(["dylint", "list", "--all"])
         .assert()
-        .success()
-        .stdout(
-            predicate::str::contains(format!("fill_me_in ({})", relative_path.display())).and(
-                predicate::str::contains(format!("{lib_name} ({})", relative_path.display())),
-            ),
-        );
+        .success();
+
+    let stdout = std::str::from_utf8(&assert.get_output().stdout).unwrap();
+    for name in ["fill_me_in", lib_name] {
+        let prefix = format!("{name} (");
+        let location = stdout
+            .lines()
+            .find_map(|line| {
+                line.strip_prefix(&prefix)
+                    .and_then(|line| line.strip_suffix(')'))
+            })
+            .unwrap_or_else(|| panic!("Could not find location for `{name}` in {stdout}"));
+        let location = Path::new(location);
+        assert!(location.is_relative(), "{}", location.display());
+        let library_path = tempdirs
+            .2
+            .path()
+            .join(location)
+            .join(library_filename_with_toolchain(name, &toolchain));
+        assert!(library_path.is_file(), "{}", library_path.display());
+    }
 }
 
 fn append_workspace_metadata<'a>(
@@ -373,16 +379,6 @@ fn target_debug(dir: &Path) -> Result<PathBuf> {
     let debug_dir = target_directory.join("debug");
     dunce::canonicalize(&debug_dir)
         .with_context(|| format!("Could not canonicalize `{}`", debug_dir.display()))
-}
-
-// smoelius: Hack. This function duplicates logic from, e.g.,
-// `dylint::library_packages::Package::library_path_with_toolchain`.
-fn target_libraries_directory(dir: &Path, toolchain: &str) -> Result<PathBuf> {
-    let target_directory = target_directory(dir)?;
-    Ok(target_directory
-        .join("dylint/libraries")
-        .join(toolchain)
-        .join("release"))
 }
 
 fn target_directory(dir: &Path) -> Result<PathBuf> {

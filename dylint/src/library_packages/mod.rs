@@ -370,7 +370,7 @@ fn library_package(
         let package_id = package_id(&package, source_id.clone());
         let lib_name = package_library_name(&package)?;
         let toolchain = active_toolchain(&path)?;
-        let target_directory = target_directory(metadata, &toolchain)?;
+        let target_directory = library_package_target_directory(metadata, &toolchain)?;
         packages.push(Package {
             target_directory,
             root: path,
@@ -450,8 +450,9 @@ pub fn package_library_name(package: &MetadataPackage) -> Result<String> {
         })
 }
 
-fn target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
-    let root = if let Some(path) = std::env::var_os(env::DYLINT_LIBRARIES_DIR) {
+/// Returns the Cargo target directory for a library package in the workspace being linted.
+pub fn library_package_target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
+    let dylint_libraries_dir = if let Some(path) = std::env::var_os(env::DYLINT_LIBRARIES_DIR) {
         let path = PathBuf::from(path);
         ensure!(
             path.is_absolute(),
@@ -465,7 +466,17 @@ fn target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
             .join("dylint/libraries")
             .into_std_path_buf()
     };
-    Ok(root.join(toolchain))
+    Ok(library_package_target_directory_inner(
+        &dylint_libraries_dir,
+        toolchain,
+    ))
+}
+
+pub fn library_package_target_directory_inner(
+    libraries_dir: impl AsRef<Path>,
+    toolchain: &str,
+) -> PathBuf {
+    libraries_dir.as_ref().join(toolchain)
 }
 
 pub fn build_library(opts: &opts::Dylint, package: &Package) -> Result<PathBuf> {
