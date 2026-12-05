@@ -36,6 +36,14 @@ use name_toolchain_map::{LazyToolchainMap, MaybeLibrary};
 
 #[cfg(__library_packages)]
 pub(crate) mod library_packages;
+#[cfg(__library_packages)]
+use library_packages::dylint_metadata;
+#[cfg(__library_packages)]
+#[doc(hidden)]
+pub use library_packages::{
+    library_package_target_directory as __library_package_target_directory,
+    library_package_target_directory_inner as __library_package_target_directory_inner,
+};
 
 pub mod opts;
 
@@ -384,7 +392,7 @@ fn check_or_fix(
         #[cfg(not(__library_packages))]
         let dylint_metadata = None;
         #[cfg(__library_packages)]
-        let dylint_metadata = library_packages::dylint_metadata(opts)?;
+        let dylint_metadata = dylint_metadata(opts)?;
         let dylint_metadata_str = dylint_metadata
             .map_or(serde_json::Value::Null, |object: &Object| {
                 serde_json::Value::from(object.clone())
@@ -582,6 +590,7 @@ fn metadata_from_library_selection(opts: &opts::Dylint) -> Result<Metadata> {
 #[cfg(all(test, __library_packages))]
 mod tests {
     use super::*;
+    use crate::library_packages::from_opts;
     use std::sync::Mutex;
 
     #[cfg_attr(dylint_lib = "general", allow(non_local_effect_before_unhandled_error))]
@@ -661,7 +670,7 @@ mod tests {
             lib_sel.pattern = Some(String::from("abs_home_path"));
             lib_sel.patterns = patterns.clone();
 
-            let packages = library_packages::from_opts(&opts).unwrap();
+            let packages = from_opts(&opts).unwrap();
             let mut actual = packages
                 .iter()
                 .map(|package| package.lib_name.as_str())
