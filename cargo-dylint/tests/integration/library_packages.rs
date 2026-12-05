@@ -1,11 +1,13 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use dylint_internal::{
     CommandExt, cargo, env, library_path_with_toolchain, library_plain_filename,
-    packaging::isolate, rustup::active_toolchain, testing::copy_dir,
+    packaging::isolate,
+    rustup::active_toolchain,
+    testing::{copy_dir, new_template},
 };
 use predicates::prelude::*;
 use std::{
-    fs::OpenOptions,
+    fs::{OpenOptions, read_to_string, write},
     io::Write,
     path::{Path, PathBuf},
 };
@@ -141,6 +143,7 @@ fn library_packages_in_dylint_toml() {
     let library_path = library_path(
         target_directory.join("dylint/libraries"),
         "../examples/restriction/collapsible_unwrap",
+        None,
     );
     assert!(library_path.is_file(), "{}", library_path.display());
 }
@@ -180,7 +183,11 @@ fn libraries_dir_with_configured_build_directory_and_dylint_link() {
 fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
     let libraries_dir = tempdir().unwrap();
     let build_directory = tempdir().unwrap();
-    let library_path = library_path(&libraries_dir, "../examples/restriction/collapsible_unwrap");
+    let library_path = library_path(
+        &libraries_dir,
+        "../examples/restriction/collapsible_unwrap",
+        None,
+    );
     let library_plain_path =
         library_path.with_file_name(library_plain_filename("collapsible_unwrap"));
     for first_build in [true, false] {
@@ -230,13 +237,129 @@ fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
     }
 }
 
-fn library_path(libraries_dir: impl AsRef<Path>, package_root: impl AsRef<Path>) -> PathBuf {
+#[test]
+fn libraries_dir_separates_git_revisions() {
+    libraries_dir_separates_git_revisions_inner(false);
+}
+
+#[test]
+fn libraries_dir_separates_git_revisions_with_dylint_link() {
+    libraries_dir_separates_git_revisions_inner(true);
+}
+
+fn libraries_dir_separates_git_revisions_inner(copy_with_dylint_link: bool) {
+    let libraries_dir = tempdir().unwrap();
+    let library_dir = tempdir().unwrap();
+    new_template(library_dir.path()).unwrap();
+    let repository = git2::Repository::init(&library_dir).unwrap();
+    let url = url::Url::from_directory_path(dunce::canonicalize(&library_dir).unwrap())
+        .unwrap()
+        .to_string();
+
+    let first = commit_all(&repository);
+    let first_path = library_path(&libraries_dir, &library_dir, Some(&url));
+    let object = repository.find_object(first, None).unwrap();
+    repository.tag_lightweight("first", &object, false).unwrap();
+
+    let lib_rs_path = library_dir.path().join("src/lib.rs");
+    let contents = read_to_string(&lib_rs_path).unwrap();
+    write(
+        &lib_rs_path,
+        contents.replace("description goes here", "second revision"),
+    )
+    .unwrap();
+    let second = commit_all(&repository);
+    let second_path = library_path(&libraries_dir, &library_dir, Some(&url));
+
+    for (flag, reference, description, fresh) in [
+        ("--rev", first.to_string(), "description goes here", true),
+        ("--tag", "first".to_owned(), "description goes here", false),
+        ("--rev", second.to_string(), "second revision", true),
+        ("--rev", first.to_string(), "description goes here", false),
+    ] {
+        let temp_fixture = tempdir_in("../fixtures").unwrap();
+        copy_dir(
+            Path::new("../fixtures/library_packages_in_dylint_toml"),
+            temp_fixture.path(),
+        )
+        .unwrap();
+        let command = || {
+            let mut command = cargo_bin_cmd!("cargo-dylint");
+            command
+                .current_dir(&temp_fixture)
+                .env(env::CARGO_TARGET_DIR, temp_fixture.path().join("target"))
+                .env(env::DYLINT_LIBRARIES_DIR, libraries_dir.path())
+                .env(
+                    env::DYLINT_LINK_ENABLE_COPY_LIBRARY,
+                    if copy_with_dylint_link { "1" } else { "0" },
+                )
+                // Cargo can reuse the wrong revision when different targets share a build
+                // directory. See https://github.com/rust-lang/cargo/issues/12516.
+                .env_remove(env::CARGO_BUILD_BUILD_DIR)
+                .args(["dylint", "list", "--git", &url, flag, &reference]);
+            command
+        };
+        let assert = command()
+            .assert()
+            .success()
+            .stdout(predicate::str::contains(description));
+        if !fresh {
+            assert.stderr(predicate::str::contains("Compiling").not());
+        }
+        command()
+            .arg("--no-build")
+            .assert()
+            .success()
+            .stdout(predicate::str::contains(description));
+    }
+
+    assert_ne!(first_path, second_path);
+    for path in [first_path, second_path] {
+        assert!(path.is_file(), "{}", path.display());
+    }
+}
+
+fn commit_all(repository: &git2::Repository) -> git2::Oid {
+    let signature = git2::Signature::now("Test", "test@example.com").unwrap();
+    let mut index = repository.index().unwrap();
+    index
+        .add_all(["."], git2::IndexAddOption::DEFAULT, None)
+        .unwrap();
+    let oid = index.write_tree().unwrap();
+    let tree = repository.find_tree(oid).unwrap();
+    let parent = repository
+        .head()
+        .ok()
+        .map(|head| head.peel_to_commit().unwrap());
+    repository
+        .commit(
+            Some("HEAD"),
+            &signature,
+            &signature,
+            "Test library revision",
+            &tree,
+            &parent.iter().collect::<Vec<_>>(),
+        )
+        .unwrap()
+}
+
+fn library_path(
+    libraries_dir: impl AsRef<Path>,
+    package_root: impl AsRef<Path>,
+    git: Option<&str>,
+) -> PathBuf {
     let package_root = dunce::canonicalize(package_root).unwrap();
     let metadata = cargo::metadata(&package_root).unwrap();
     let package = cargo::package_with_root(&metadata, &package_root).unwrap();
     let toolchain = active_toolchain(&package_root).unwrap();
-    let target_directory =
-        dylint::__library_package_target_directory_inner(libraries_dir, &toolchain);
+    let target_directory = dylint::__library_package_target_directory_inner(
+        libraries_dir,
+        &package,
+        &toolchain,
+        package_root,
+        git,
+    )
+    .unwrap();
     library_path_with_toolchain(&target_directory, "release", &package.name, &toolchain)
 }
 

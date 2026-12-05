@@ -59,9 +59,14 @@ fn metadata_and_lib_path_are_deduplicated() {
         .assert()
         .success();
 
+    let library_metadata = cargo::metadata(&library_dir_path).unwrap();
+    let package = library_metadata.root_package().unwrap();
     let target_directory = dylint::__library_package_target_directory(
         &cargo::metadata(manifest_dir.path()).unwrap(),
+        package,
         &toolchain,
+        &library_dir_path,
+        None,
     )
     .unwrap();
     let library_path =
@@ -211,7 +216,7 @@ fn opts_library_package_with_wildcard() {
 }
 
 #[test]
-fn output_path_collision() {
+fn same_name_different_sources() {
     let manifest_dir = tempdir().unwrap();
 
     std::process::Command::new("cargo")
@@ -236,14 +241,24 @@ fn output_path_collision() {
 
     append_workspace_metadata(manifest_dir.path(), [tempdirs.0.path(), tempdirs.1.path()]).unwrap();
 
-    cargo_bin_cmd!("cargo-dylint")
+    // Source-specific directories allow both libraries with the same name to be listed.
+    let assert = cargo_bin_cmd!("cargo-dylint")
         .current_dir(&manifest_dir)
         .args(["dylint", "list", "--all"])
         .assert()
-        .failure()
-        .stderr(predicate::str::contains(
-            "Error: Multiple libraries would use the same output path",
-        ));
+        .success()
+        .stdout(predicate::str::contains("    fill_me_in    warn").count(2));
+
+    let stdout = std::str::from_utf8(&assert.get_output().stdout).unwrap();
+    let directories: Vec<_> = stdout
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("fill_me_in (")
+                .and_then(|line| line.strip_suffix(')'))
+        })
+        .collect();
+    assert_eq!(2, directories.len());
+    assert_ne!(directories[0], directories[1]);
 }
 
 #[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
