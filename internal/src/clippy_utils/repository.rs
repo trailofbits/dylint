@@ -75,13 +75,6 @@ mod tests {
 
     const DYLINT_TEST_REPOSITORY: &str = "DYLINT_TEST_REPOSITORY";
 
-    #[cfg_attr(
-        dylint_lib = "general",
-        allow(
-            non_thread_safe_call_in_test,
-            reason = "All writes use a private temporary directory"
-        )
-    )]
     #[test]
     fn supplied_repository() {
         if var_os(DYLINT_TEST_REPOSITORY).is_some() {
@@ -128,13 +121,6 @@ mod tests {
         run_child(dir.path(), "supplied_repository");
     }
 
-    #[cfg_attr(
-        dylint_lib = "general",
-        allow(
-            non_thread_safe_call_in_test,
-            reason = "All writes use a private temporary directory"
-        )
-    )]
     #[test]
     fn invalid_supplied_repository() {
         if var_os(DYLINT_TEST_REPOSITORY).is_some() {

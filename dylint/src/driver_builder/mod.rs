@@ -181,7 +181,6 @@ fn build(opts: &opts::Dylint, toolchain: &str, driver_dir: &Path) -> Result<()> 
     let lock = flock::lock_path(driver_dir)
         .with_context(|| format!("Could not lock `{}`", driver_dir.display()))?;
 
-    #[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
     copy(&binary, &named_temp_file).with_context(|| {
         format!(
             "Could not copy `{binary}` to `{}`",
@@ -210,7 +209,6 @@ fn build(opts: &opts::Dylint, toolchain: &str, driver_dir: &Path) -> Result<()> 
 }
 
 // smoelius: `package` is a temporary directory. So there should be no race here.
-#[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
 fn initialize(toolchain: &str, package: &Path) -> Result<()> {
     let version_spec = concat!("version = \"=", env!("CARGO_PKG_VERSION"), "\"");
 
