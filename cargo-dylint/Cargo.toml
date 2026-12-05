@@ -22,6 +22,7 @@ env_logger = { workspace = true }
 
 dylint = { version = "=6.4.0", path = "../dylint", features = [
     "package_options",
+    "__cargo_cli",
 ] }
 dylint_internal = { version = "=6.4.0", path = "../internal" }
 
@@ -30,6 +31,7 @@ assert_cmd = { workspace = true }
 cargo_metadata = { workspace = true }
 ctor = { workspace = true }
 dunce = { workspace = true }
+git2 = { workspace = true }
 glob = { workspace = true }
 ignore = { workspace = true }
 log = { workspace = true }
@@ -42,6 +44,7 @@ snapbox = { workspace = true }
 tempfile = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
+url = { workspace = true }
 walkdir = { workspace = true }
 
 dylint_internal = { version = "=6.4.0", path = "../internal", features = [
@@ -50,10 +53,12 @@ dylint_internal = { version = "=6.4.0", path = "../internal", features = [
 ] }
 
 [features]
-default = ["cargo-cli", "__ci"]
-cargo-cli = ["dylint/__cargo_cli"]
+default = ["__ci"]
 __ci = []
 __clap_headings = []
+
+# smoelius: Old feature that is not longer used.
+cargo-cli = []
 
 [lints]
 workspace = true
