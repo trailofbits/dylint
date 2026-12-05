@@ -647,7 +647,6 @@ mod tests {
 
     /// Verify that `from_opts` honors deprecated `pattern` both alone and alongside `patterns`. The
     /// two patterns select different libraries so that ignoring either field causes a failure.
-    #[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
     #[test]
     #[allow(deprecated)]
     fn from_opts_includes_deprecated_pattern() {
