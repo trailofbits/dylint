@@ -22,6 +22,7 @@ env_logger = { workspace = true }
 
 dylint = { version = "=6.4.0", path = "../dylint", features = [
     "package_options",
+    "__cargo_cli",
 ] }
 dylint_internal = { version = "=6.4.0", path = "../internal" }
 
@@ -50,10 +51,12 @@ dylint_internal = { version = "=6.4.0", path = "../internal", features = [
 ] }
 
 [features]
-default = ["cargo-cli", "__ci"]
-cargo-cli = ["dylint/__cargo_cli"]
+default = ["__ci"]
 __ci = []
 __clap_headings = []
+
+# smoelius: Old feature that is not longer used.
+cargo-cli = []
 
 [lints]
 workspace = true

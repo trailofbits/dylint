@@ -252,11 +252,7 @@ fn library_packages_with_rust_toolchain() {
         .assert()
         .success();
 
-    if cfg!(all(
-        feature = "cargo-cli",
-        target_arch = "x86_64",
-        not(target_os = "windows")
-    )) {
+    if cfg!(all(target_arch = "x86_64", not(target_os = "windows"))) {
         assert.stderr(predicate::str::contains(
             r#"/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo" "fetch""#,
         ));
