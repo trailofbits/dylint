@@ -165,24 +165,24 @@ fn libraries_dir_with_configured_build_directory_and_dylint_link() {
 }
 
 fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
-    let libraries_directory = tempdir().unwrap();
+    let libraries_dir = tempdir().unwrap();
     let build_directory = tempdir().unwrap();
     let toolchain =
         active_toolchain(Path::new("../examples/restriction/collapsible_unwrap")).unwrap();
     for first_build in [true, false] {
-        let fixture = tempdir_in("../fixtures").unwrap();
+        let temp_fixture = tempdir_in("../fixtures").unwrap();
         copy_dir(
             Path::new("../fixtures/library_packages_in_dylint_toml"),
-            fixture.path(),
+            temp_fixture.path(),
         )
         .unwrap();
-        let target_directory = fixture.path().join("target");
+        let target_directory = temp_fixture.path().join("target");
 
         let mut command = cargo_bin_cmd!("cargo-dylint");
         command
-            .current_dir(&fixture)
+            .current_dir(&temp_fixture)
             .env(env::CARGO_TARGET_DIR, &target_directory)
-            .env(env::DYLINT_LIBRARIES_DIR, libraries_directory.path())
+            .env(env::DYLINT_LIBRARIES_DIR, libraries_dir.path())
             .env(
                 env::DYLINT_LINK_ENABLE_COPY_LIBRARY,
                 if copy_with_dylint_link { "1" } else { "0" },
@@ -207,7 +207,7 @@ fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
 
         assert!(!target_directory.join("dylint/libraries").exists());
 
-        let release_directory = libraries_directory.path().join(&toolchain).join("release");
+        let release_directory = libraries_dir.path().join(&toolchain).join("release");
         assert!(
             release_directory
                 .join(library_filename_with_toolchain(
