@@ -44,7 +44,7 @@ once_cell = "1.21"
 pastey = "0.2"
 predicates = "3.1"
 regex = "1.13"
-rewriter = "2.1"
+rewriter = "3.0"
 rustc-stable-hash = "0.1"
 semver = "1.0"
 serde = "1.0"
@@ -61,7 +61,7 @@ toml = "1.2"
 toml_edit = "0.25"
 url = "2.5"
 walkdir = "2.5"
-windows-sys = "0.61"
+windows-sys = "0.101"
 
 [workspace.lints.clippy]
 nursery = { level = "warn", priority = -1 }
