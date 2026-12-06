@@ -451,7 +451,7 @@ pub fn package_library_name(package: &MetadataPackage) -> Result<String> {
 }
 
 fn target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
-    let root = if let Some(path) = std::env::var_os(env::DYLINT_LIBRARIES_DIR) {
+    let dylint_libraries_dir = if let Some(path) = std::env::var_os(env::DYLINT_LIBRARIES_DIR) {
         let path = PathBuf::from(path);
         ensure!(
             path.is_absolute(),
@@ -465,7 +465,7 @@ fn target_directory(metadata: &Metadata, toolchain: &str) -> Result<PathBuf> {
             .join("dylint/libraries")
             .into_std_path_buf()
     };
-    Ok(root.join(toolchain))
+    Ok(dylint_libraries_dir.join(toolchain))
 }
 
 pub fn build_library(opts: &opts::Dylint, package: &Package) -> Result<PathBuf> {
