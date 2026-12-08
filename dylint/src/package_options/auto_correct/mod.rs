@@ -159,7 +159,7 @@ pub fn auto_correct_revertible(
                 source.oid.short_id(),
                 source.rewrite,
             );
-            let _: String = rewriter.rewrite(&source.span, &replacement);
+            let _: String = rewriter.rewrite(&source.span, &replacement)?;
             *last_rewritten_line = source.span.end().line;
         }
 
