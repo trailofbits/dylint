@@ -132,7 +132,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "clippy"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -272,7 +272,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "dylint"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -292,7 +292,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_linting"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "cargo_metadata",
  "dylint_internal",
@@ -328,7 +328,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_testing"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
