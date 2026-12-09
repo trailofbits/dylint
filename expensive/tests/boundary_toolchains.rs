@@ -139,6 +139,15 @@ fn boundary_toolchains() {
             )
             .unwrap();
 
+            find_and_replace(
+                &tempdir.path().join("src/lib.rs"),
+                "\r?\n[^\r\n]*snippet_opt[^\r\n]*",
+                "",
+            )
+            .unwrap();
+
+            find_and_replace(&tempdir.path().join("src/lib.rs"), r"\<cx\>|\<expr\>", "_").unwrap();
+
             set_toolchain_channel(tempdir.path(), channel).unwrap();
 
             cargo::test(&format!("with channel `{channel}`"))
