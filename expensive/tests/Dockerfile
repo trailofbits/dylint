@@ -20,10 +20,11 @@ RUN cargo install --path dylint-link
 
 RUN cargo nested fetch
 
-# The musl target enables static CRT linking by default, which is incompatible with the example
-# libraries' `cdylib` crate type. Disabling it allows those dynamic libraries to be built.
-ENV RUSTFLAGS="-C target-feature=-crt-static"
+# The example libraries are `cdylib`s, which require a dynamic CRT on musl. `nested_workspace`
+# clears `CARGO_ENCODED_RUSTFLAGS` before building the example libraries, but preserves
+# `CARGO_BUILD_RUSTFLAGS`.
+RUN CARGO_BUILD_RUSTFLAGS="-C target-feature=-crt-static" cargo build --all-targets
 
-RUN cargo build --all-targets
-
-RUN cargo test -p dylint --lib
+# Driver binaries link to rustc's dynamic libraries, so their builds also need a dynamic CRT.
+# `driver_builder` forwards `RUSTFLAGS` to each driver build.
+RUN RUSTFLAGS="-C target-feature=-crt-static" cargo test -p dylint --lib

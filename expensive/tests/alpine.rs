@@ -18,10 +18,13 @@ fn alpine() {
         return;
     }
 
-    // smoelius: Don't use `assert_cmd::Command` here because it would hide the output.
+    // smoelius: Don't use `assert_cmd::Command` here because it would hide the output. The test
+    // needs the build steps to succeed, but does not need the resulting image.
     let status = Command::new("docker")
         .args([
+            "buildx",
             "build",
+            "--output=type=cacheonly",
             "--progress=plain",
             "-f",
             "expensive/tests/Dockerfile",
