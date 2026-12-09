@@ -81,4 +81,4 @@ pub const TEMPFILE_TEMP_DIR: [&str; 3] = ["tempfile", "dir", "TempDir"];
 
 pub const TEST_DESC_AND_FN: [&str; 3] = ["test", "types", "TestDescAndFn"];
 
-pub const WALKDIR_DIR_ENTRY: [&str; 3] = ["walkdir", "dent", "DirEntry"];
+pub const WALKDIR_DIR_ENTRY: [&str; 3] = ["walkdir", "walk", "DirEntry"];
