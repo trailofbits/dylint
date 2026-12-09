@@ -2,12 +2,22 @@
 
 This file records user-facing changes to packages `cargo_dylint`, `dylint`, `dylint_driver`, `dylint-link`, `dylint_linting`, and `dylint_testing`. If a change to one of those packages is missing, please [open an issue](https://github.com/trailofbits/dylint/issues).
 
-## Unreleased
+## 6.5.0
 
-- FEATURE: Add an opt-in `DYLINT_LIBRARIES_DIR` override for sharing compiled lint libraries across projects and worktrees, with a workspace-local default ([#2179](https://github.com/trailofbits/dylint/pull/2179), [#2142](https://github.com/trailofbits/dylint/issues/2142)) - [@dblock](https://github.com/dblock).
-- Organize lint library build directories by package name, version, source identity, and toolchain, within the existing workspace-local or configured libraries root.
-- FEATURE: Add an opt-in `DYLINT_HOME` that stores rustc drivers in `$DYLINT_HOME/drivers`; drivers remain in `~/.dylint_drivers` when it is unset, and `DYLINT_DRIVER_PATH` still takes precedence ([#2180](https://github.com/trailofbits/dylint/pull/2180)) - [@dblock](https://github.com/dblock).
-- Deprecate `DYLINT_DRIVER_PATH` in favor of `DYLINT_HOME` ([#2180](https://github.com/trailofbits/dylint/pull/2180)) - [@dblock](https://github.com/dblock).
+- FEATURE: Add an opt-in `DYLINT_LIBRARIES_DIR` override for sharing compiled lint libraries across projects and worktrees; by default, builds stay under Cargo's target directory ([#2179](https://github.com/trailofbits/dylint/pull/2179))&mdash;thanks [@dblock](https://github.com/dblock)
+- Use crate name rather than package name to match lint library paths ([ff2a4b7](https://github.com/trailofbits/dylint/commit/ff2a4b7d04e9b38c22db770b80ce9d927d077dd4))
+- FEATURE: Add an opt-in `DYLINT_HOME` that stores rustc drivers in `$DYLINT_HOME/drivers`; drivers remain in `~/.dylint_drivers` when it is unset, and `DYLINT_DRIVER_PATH` still takes precedence ([f290e25](https://github.com/trailofbits/dylint/commit/f290e2581f6f4a73d03aa62b01265744c5ee0343))&mdash;thanks [@dblock](https://github.com/dblock)
+- Deprecate `DYLINT_DRIVER_PATH` in favor of `DYLINT_HOME` ([5af95d3](https://github.com/trailofbits/dylint/commit/5af95d3295d5b612462e3df4000a0f1bf2d46a26))&mdash;thanks [@dblock](https://github.com/dblock)
+- Infer early diagnostic output type across nightlies ([a7c307f](https://github.com/trailofbits/dylint/commit/a7c307ff5d0efa930d0c653ff8258abfd16d86f7))
+- Copy lint libraries built through Dylint into the selected target directory ([ec76406](https://github.com/trailofbits/dylint/commit/ec76406427a7f20156bd9416092e95f2c59074d3))
+- FEATURE: Organize lint library target directories by package name, version, source identity, and toolchain; based on an earlier proposal in [#2180](https://github.com/trailofbits/dylint/pull/2180) by [@dblock](https://github.com/dblock) ([c6cbd3d](https://github.com/trailofbits/dylint/commit/c6cbd3d167a60f217f827dfd8516935f9b494a5a))
+- Always enable Cargo CLI support in `cargo-dylint`, including builds without default features ([62e5e51](https://github.com/trailofbits/dylint/commit/62e5e51e2661ac7fcf9109f4e4b6d42af3596e34))
+- Include a `rustc_lint::LateLintPass::check_expr` example in the library package template ([e028f6a](https://github.com/trailofbits/dylint/commit/e028f6aee786ab1bad2991e8effdac7f7c5323f7))
+- Dependency updates
+  - `cargo-util-schemas` upgraded to version 0.15
+  - `rewriter` upgraded to version 3
+  - `walkdir` upgraded to version 3
+  - `windows-sys` upgraded to version 0.101
 
 ## 6.4.0
 
