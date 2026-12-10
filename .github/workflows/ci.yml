@@ -13,6 +13,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  DYLINT_HOME: ~/.dylint
+  DYLINT_LIBRARIES_DIR: ~/.dylint/libraries
 
 permissions:
   contents: read
@@ -115,8 +117,7 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             ~/.cargo/git/checkouts/
-            ~/.dylint_drivers/
-            target/dylint/libraries/
+            ~/.dylint/
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Rustup
