@@ -84,7 +84,6 @@ package_options = [
 __cargo_cli = [
     "cargo-util",
     "cargo-util-schemas",
-    "dylint_internal/home",
     "fs_extra",
     "git2",
     "glob",

@@ -21,7 +21,6 @@ cargo_metadata = { workspace = true, optional = true }
 ctor = { workspace = true, optional = true }
 env_logger = { workspace = true, optional = true }
 git2 = { workspace = true, optional = true }
-home = { workspace = true, optional = true }
 semver = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
@@ -39,12 +38,11 @@ toml = { workspace = true }
 toml_edit = { workspace = true }
 
 [features]
-cargo = ["anstyle", "bitflags", "cargo_metadata", "home"]
+cargo = ["anstyle", "bitflags", "cargo_metadata"]
 clippy_utils = ["git", "semver", "toml", "toml_edit"]
 config = ["cargo_metadata", "serde", "thiserror", "toml"]
 examples = ["cargo", "cargo-util", "rustup", "walkdir"]
 git = ["git2"]
-home = ["dep:home"]
 link = ["cargo", "rustup", "serde_json"]
 match_def_path = []
 packaging = ["cargo", "tar", "toml"]
@@ -53,6 +51,3 @@ testing = ["ctor", "env_logger", "packaging", "rustup"]
 
 [lints]
 workspace = true
-
-[package.metadata.cargo-udeps.ignore]
-normal = ["home"]
