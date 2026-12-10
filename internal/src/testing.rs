@@ -1,4 +1,4 @@
-use crate::{CommandExt, find_and_replace, rustup::SanitizeEnvironment};
+use crate::{CommandExt, rustup::SanitizeEnvironment};
 use anyhow::{Result, bail};
 use cargo_metadata::{Dependency, semver::Version};
 use std::{
@@ -70,8 +70,6 @@ pub fn new_filled_in_template(cargo_dylint: &Path, path: &Path, name: &str) -> R
 
     crate::packaging::use_local_dylint_linting(&path_buf)?;
 
-    allow_unused_extern_crates(&path_buf)?;
-
     Ok(path_buf)
 }
 
@@ -116,17 +114,6 @@ fn check_dylint_dependencies(dir: &Path) -> Result<()> {
         }
     }
     Ok(())
-}
-
-// smoelius: `allow_unused_extern_crates` is essentially the inverse of the `find_and_replace` in
-// `dylint::package_options::new_package`. That is, the line that was uncommented gets recommented.
-// This is a hack, but it affects only one test, and only its ui.
-fn allow_unused_extern_crates(path: &Path) -> Result<()> {
-    find_and_replace(
-        &path.join("src/lib.rs"),
-        r"(?m)^(#!\[warn\(unused_extern_crates\)\])$",
-        "// ${1}",
-    )
 }
 
 #[cfg(test)]
