@@ -10,7 +10,7 @@ use assert_cmd::{
 use dylint_internal::{
     CommandExt, cargo,
     clippy_utils::{set_clippy_utils_dependency_revision, set_toolchain_channel},
-    library_filename_with_toolchain, library_path_with_toolchain,
+    env, library_filename_with_toolchain, library_path_with_toolchain,
     link::debug_path_with_active_toolchain,
     msrv,
     rustup::{SanitizeEnvironment, active_toolchain},
@@ -303,6 +303,7 @@ fn relative_path() {
 
     let assert = cargo_bin_cmd!("cargo-dylint")
         .current_dir(&tempdirs.2)
+        .env_remove(env::DYLINT_LIBRARIES_DIR)
         .args(["dylint", "list", "--all"])
         .assert()
         .success();

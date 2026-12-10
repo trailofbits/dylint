@@ -198,6 +198,11 @@ fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
         )
         .unwrap();
         let target_directory = temp_fixture.path().join("target");
+        let dylint_libraries_dir = target_directory.join("dylint/libraries");
+        assert!(
+            !dylint_libraries_dir.exists(),
+            "copied fixture already contains a `target/dylint/libraries` directory"
+        );
 
         let mut command = cargo_bin_cmd!("cargo-dylint");
         command
@@ -226,7 +231,7 @@ fn libraries_dir_shared_across_workspaces_inner(copy_with_dylint_link: bool) {
             assert.stderr(predicate::str::contains("Compiling").not());
         }
 
-        assert!(!target_directory.join("dylint/libraries").exists());
+        assert!(!dylint_libraries_dir.exists());
 
         assert!(library_path.is_file(), "{}", library_path.display());
         assert!(
@@ -426,6 +431,7 @@ pattern = "examples/general/crate_wide_allow"
 
     cargo_bin_cmd!("cargo-dylint")
         .current_dir(&tempdir)
+        .env_remove(env::DYLINT_LIBRARIES_DIR)
         .args(["dylint", "list"])
         .assert()
         .success()
@@ -699,6 +705,7 @@ path = {path_spec}
 
     cargo_bin_cmd!("cargo-dylint")
         .current_dir(&tempdir)
+        .env_remove(env::DYLINT_LIBRARIES_DIR)
         .args(["dylint", "--all"])
         .assert()
         .success()
@@ -706,6 +713,7 @@ path = {path_spec}
 
     cargo_bin_cmd!("cargo-dylint")
         .current_dir(&tempdir)
+        .env_remove(env::DYLINT_LIBRARIES_DIR)
         .env(env::RUSTFLAGS, "--verbose")
         .args(["dylint", "--all"])
         .assert()
