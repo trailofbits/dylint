@@ -18,7 +18,7 @@ dylint_linting = { path = "../../../utils/linting" }
 
 [dev-dependencies]
 dylint_testing = { path = "../../../utils/testing" }
-walkdir = "3.0"
+walkdir = "3.1"
 
 [features]
 rlib = ["dylint_linting/constituent"]

@@ -59,7 +59,7 @@ thiserror = "2.0"
 toml = "1.2"
 toml_edit = "0.25"
 url = "2.5"
-walkdir = "3.0"
+walkdir = "3.1"
 windows-sys = "0.101"
 
 [workspace.lints.clippy]
