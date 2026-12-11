@@ -203,7 +203,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "dylint"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -223,7 +223,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -245,7 +245,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_linting"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "cargo_metadata",
  "dylint_internal",
@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_testing"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -783,7 +783,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "straggler"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",

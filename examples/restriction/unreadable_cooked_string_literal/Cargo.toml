@@ -1,6 +1,6 @@
 [package]
 name = "unreadable_cooked_string_literal"
-version = "6.5.0"
+version = "6.6.0"
 authors = ["Samuel E. Moelius III <sam@moeli.us>"]
 description = "A lint to check for cooked string literals that would me more readable as raw string literals"
 edition = "2024"

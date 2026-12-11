@@ -2,6 +2,12 @@
 
 This file records user-facing changes to packages `cargo_dylint`, `dylint`, `dylint_driver`, `dylint-link`, `dylint_linting`, and `dylint_testing`. If a change to one of those packages is missing, please [open an issue](https://github.com/trailofbits/dylint/issues).
 
+## 6.6.0
+
+- FEATURE: Expand a leading `~` path component in `DYLINT_CLIPPY_REPO`, `DYLINT_HOME`, `DYLINT_LIBRARIES_DIR`, and each entry in `DYLINT_LIBRARY_PATH` (deprecated) ([1075d04](https://github.com/trailofbits/dylint/commit/1075d04593e7911f098448fcb9868fce02085669))
+- Dependency updates
+  - `home` removed
+
 ## 6.5.0
 
 - FEATURE: Add an opt-in `DYLINT_LIBRARIES_DIR` override for sharing compiled lint libraries across projects and worktrees; by default, builds stay under Cargo's target directory ([#2179](https://github.com/trailofbits/dylint/pull/2179))&mdash;thanks [@dblock](https://github.com/dblock)

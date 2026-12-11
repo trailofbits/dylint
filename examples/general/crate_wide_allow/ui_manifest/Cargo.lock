@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "ui_manifest"
-version = "6.5.0"
+version = "6.6.0"

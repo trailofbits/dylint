@@ -75,7 +75,7 @@ checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "assert_eq_arg_misordering"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "attr"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "proc-macro2",
  "syn 3.0.10",
@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "collapsible_unwrap"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -198,7 +198,7 @@ dependencies = [
 
 [[package]]
 name = "const_path_join"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "camino",
  "clippy_utils",
@@ -352,7 +352,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "dylint"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -372,7 +372,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -394,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_linting"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "cargo_metadata",
  "dylint_internal",
@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_testing"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -438,7 +438,7 @@ dependencies = [
 
 [[package]]
 name = "env_literal"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -587,7 +587,7 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "inconsistent_qualification"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "diesel",
@@ -745,7 +745,7 @@ dependencies = [
 
 [[package]]
 name = "misleading_variable_name"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -757,7 +757,7 @@ dependencies = [
 
 [[package]]
 name = "non_topologically_sorted_functions"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "attr",
  "clippy_utils",
@@ -851,7 +851,7 @@ dependencies = [
 
 [[package]]
 name = "question_mark_in_expression"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -888,7 +888,7 @@ dependencies = [
 
 [[package]]
 name = "ref_aware_redundant_closure_for_method_calls"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -927,7 +927,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "register_lints_warn"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -1064,7 +1064,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "suboptimal_pattern"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -1255,7 +1255,7 @@ dependencies = [
 
 [[package]]
 name = "try_io_result"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anyhow",
  "clippy_utils",
@@ -1279,7 +1279,7 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "unreadable_cooked_string_literal"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
