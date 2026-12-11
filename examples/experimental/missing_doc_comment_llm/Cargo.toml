@@ -37,3 +37,6 @@ libraries = [
     { path = "../../testing/clippy" },
     { path = "../../restriction/*" },
 ]
+
+[patch.crates-io]
+ring = { git = "https://github.com/briansmith/ring", rev = "ec9408bc4dc1bd083575cf277d810f88e18bdd82" }
