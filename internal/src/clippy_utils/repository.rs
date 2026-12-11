@@ -1,4 +1,4 @@
-use crate::{clone, env, git2::Repository};
+use crate::{clone, env, git2::Repository, home};
 use anyhow::{Context, Result, anyhow, ensure};
 use std::{cell::RefCell, env::var_os, path::PathBuf, rc::Rc};
 use tempfile::{TempDir, tempdir};
@@ -24,7 +24,7 @@ pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
                 "{} must not be empty",
                 env::DYLINT_CLIPPY_REPO
             );
-            let path = PathBuf::from(path);
+            let path = home::expand_leading_tilde(&PathBuf::from(path))?;
             ensure!(
                 path.is_absolute(),
                 "DYLINT_CLIPPY_REPO contains `{}`, which is not absolute",
