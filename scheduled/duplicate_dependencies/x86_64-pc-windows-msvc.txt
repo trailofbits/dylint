@@ -1,7 +1,7 @@
 jiff v0.2.46
-jiff v1.1.0
+jiff v1.1.1
 jiff-core v0.1.8
-jiff-core v1.1.0
+jiff-core v1.1.1
 syn v2.0.119
 syn v3.0.10
 thiserror v1.0.69
@@ -9,7 +9,7 @@ thiserror v2.0.21
 thiserror-impl v1.0.69
 thiserror-impl v2.0.21
 walkdir v2.5.1
-walkdir v3.0.0
+walkdir v3.1.0
 windows-link v0.2.1
 windows-link v0.101.0
 windows-sys v0.59.0
