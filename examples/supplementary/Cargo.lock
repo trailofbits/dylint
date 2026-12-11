@@ -69,7 +69,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "arg_iter"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -200,7 +200,7 @@ checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
 name = "commented_out_code"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "concatenable_format_args"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -324,7 +324,7 @@ dependencies = [
 
 [[package]]
 name = "dir_entry_path_file_name"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -362,7 +362,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "dylint"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -404,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_linting"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "cargo_metadata",
  "dylint_internal",
@@ -417,7 +417,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_testing"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -477,7 +477,7 @@ dependencies = [
 
 [[package]]
 name = "escaping_doc_link"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "cargo-util",
  "cargo_metadata",
@@ -611,7 +611,7 @@ dependencies = [
 
 [[package]]
 name = "inconsistent_struct_pattern"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -747,7 +747,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "local_ref_cell"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -778,7 +778,7 @@ dependencies = [
 
 [[package]]
 name = "nonexistent_path_in_comment"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "cargo_metadata",
  "clippy_utils",
@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "redundant_reference"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -1084,7 +1084,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "supplementary"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "arg_iter",
  "commented_out_code",
@@ -1308,7 +1308,7 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "unnamed_constant"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -1318,7 +1318,7 @@ dependencies = [
 
 [[package]]
 name = "unnecessary_borrow_mut"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -1328,7 +1328,7 @@ dependencies = [
 
 [[package]]
 name = "unnecessary_conversion_for_trait"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",

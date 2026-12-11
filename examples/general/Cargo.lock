@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "abs_home_path"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -107,7 +107,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "await_holding_span_guard"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "basic_dead_store"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "crate_wide_allow"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "assert_cmd",
  "clippy_utils",
@@ -305,7 +305,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "dylint"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anstyle",
  "anyhow",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_linting"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "cargo_metadata",
  "dylint_internal",
@@ -362,7 +362,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_testing"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -453,7 +453,7 @@ dependencies = [
 
 [[package]]
 name = "general"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "abs_home_path",
  "await_holding_span_guard",
@@ -524,7 +524,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "incorrect_matches_operation"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "non_local_effect_before_unhandled_error"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "bitflags",
  "clippy_utils",
@@ -706,7 +706,7 @@ dependencies = [
 
 [[package]]
 name = "non_thread_safe_call_in_test"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
@@ -1002,7 +1002,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "suspicious_saturating_op"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_linting",
@@ -1394,7 +1394,7 @@ dependencies = [
 
 [[package]]
 name = "wrong_serialize_struct_arg"
-version = "6.5.0"
+version = "6.6.0"
 dependencies = [
  "clippy_utils",
  "dylint_internal",
