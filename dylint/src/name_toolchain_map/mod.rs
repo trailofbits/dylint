@@ -1,6 +1,6 @@
 use crate::error::warn;
 use anyhow::{Context, Result, ensure};
-use dylint_internal::{env, parse_path_with_toolchain};
+use dylint_internal::{env, home, parse_path_with_toolchain};
 use once_cell::sync::OnceCell;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -106,6 +106,7 @@ impl<'opts> Lazy<'opts> {
             );
 
             for path in split_paths(&val) {
+                let path = home::expand_leading_tilde(&path)?;
                 ensure!(
                     path.is_absolute(),
                     "DYLINT_LIBRARY_PATH contains `{}`, which is not absolute",

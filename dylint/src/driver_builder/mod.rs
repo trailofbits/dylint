@@ -1,7 +1,7 @@
 use crate::{error::warn, opts};
 use anyhow::{Context, Result, anyhow, ensure};
 use dylint_internal::{
-    CommandExt, cargo, driver as dylint_driver, env,
+    CommandExt, cargo, driver as dylint_driver, env, home,
     rustup::{SanitizeEnvironment, toolchain_path},
 };
 use semver::Version;
@@ -99,7 +99,7 @@ fn dylint_drivers(opts: &opts::Dylint) -> Result<PathBuf> {
 
 fn dylint_drivers_default(dylint_home: Option<OsString>) -> Result<PathBuf> {
     if let Some(path) = dylint_home {
-        let path = PathBuf::from(path);
+        let path = home::expand_leading_tilde(&PathBuf::from(path))?;
         ensure!(
             path.is_absolute(),
             "DYLINT_HOME contains `{}`, which is not absolute",
@@ -283,6 +283,14 @@ mod tests {
         assert_eq!(
             tempdir.path().join("drivers"),
             dylint_drivers_default(Some(tempdir.path().into())).unwrap()
+        );
+    }
+
+    #[test]
+    fn dylint_drivers_in_tilde_home() {
+        assert_eq!(
+            home_dir().unwrap().join(".dylint/drivers"),
+            dylint_drivers_default(Some("~/.dylint".into())).unwrap()
         );
     }
 

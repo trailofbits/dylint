@@ -3,7 +3,7 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use cargo_metadata::{Error, Metadata, MetadataCommand, Package as MetadataPackage, TargetKind};
 use cargo_util_schemas::manifest::{StringOrVec, TomlDetailedDependency};
 use dylint_internal::{
-    CommandExt, cargo, config, env, library_path_with_toolchain, library_plain_filename,
+    CommandExt, cargo, config, env, home, library_path_with_toolchain, library_plain_filename,
     link::copy_library,
     rustup::{SanitizeEnvironment, active_toolchain},
 };
@@ -465,7 +465,7 @@ pub fn library_package_target_directory(
     git: Option<&str>,
 ) -> Result<PathBuf> {
     let dylint_libraries_dir = if let Some(path) = std::env::var_os(env::DYLINT_LIBRARIES_DIR) {
-        let path = PathBuf::from(path);
+        let path = home::expand_leading_tilde(&PathBuf::from(path))?;
         ensure!(
             path.is_absolute(),
             "DYLINT_LIBRARIES_DIR contains `{}`, which is not absolute",
