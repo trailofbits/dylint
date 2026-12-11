@@ -902,14 +902,6 @@
         "name": "KokaKiwi"
       }
     ],
-    "home": [
-      {
-        "id": 55123,
-        "kind": "user",
-        "login": "rust-lang-owner",
-        "name": null
-      }
-    ],
     "hybrid-array": [
       {
         "id": 267,
@@ -1689,7 +1681,7 @@
         "id": 373789,
         "kind": "user",
         "login": "alejandro-vaz",
-        "name": "Alejandro Vaz"
+        "name": null
       }
     ],
     "stable_deref_trait": [
