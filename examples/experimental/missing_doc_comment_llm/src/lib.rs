@@ -362,7 +362,10 @@ fn earliest_attr_span(cx: &LateContext<'_>, item: &Item<'_>) -> Span {
         .hir_attrs(item.hir_id())
         .iter()
         .filter_map(|attr| match attr {
-            Attribute::Unparsed(_) => Some(attr.span()),
+            Attribute::Tool(attr) | Attribute::DeriveHelper(attr) => Some(attr.span),
+            Attribute::Parsed(AttributeKind::LintCheck(lints)) => {
+                lints.first().map(|lint| lint.attr_span)
+            }
             Attribute::Parsed(_) => None,
         })
         .fold(
