@@ -13,6 +13,10 @@ WORKSPACE="$(realpath "$SCRIPTS"/..)"
 
 cd "$WORKSPACE"
 
+# Ensure upgrades search from Clippy's upstream HEAD, even when `DYLINT_CLIPPY_REPO` points to the
+# pinned submodule.
+unset DYLINT_CLIPPY_REPO
+
 CARGO_DYLINT='timeout 10m cargo run -p cargo-dylint -- dylint'
 
 EXPERIMENTAL_DIRS="$(find examples/experimental -mindepth 1 -maxdepth 1 -type d ! -name .cargo)"
@@ -52,6 +56,20 @@ for EXAMPLE in examples/general examples/supplementary examples/restriction $EXP
         RUST_LOG=debug $CARGO_DYLINT upgrade "$EXAMPLE"
     fi
 done
+
+# Read the final revision even when a restarted upgrade skipped the Clippy example.
+CLIPPY_REV="$(sed -n 's/^clippy_utils\>.*\<rev = "\([^"]*\)".*$/\1/p' examples/testing/clippy/Cargo.toml)"
+if [[ -z "$CLIPPY_REV" ]]; then
+    echo "Could not determine upgraded \`clippy_utils\` revision" >&2
+    exit 1
+fi
+if [[ ! -e submodules/rust-clippy/.git ]]; then
+    git submodule update --init -- submodules/rust-clippy
+fi
+if ! git -C submodules/rust-clippy cat-file -e "$CLIPPY_REV^{commit}"; then
+    git -C submodules/rust-clippy fetch origin "$CLIPPY_REV"
+fi
+git -C submodules/rust-clippy checkout --detach "$CLIPPY_REV"
 
 if git diff --exit-code; then
     exit 0
