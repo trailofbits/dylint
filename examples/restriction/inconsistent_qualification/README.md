@@ -35,10 +35,8 @@ fn main() {
 Or use:
 
 ```rust
-fn main() {
-    assert_eq!(
-        std::env::var("LD_PRELOAD"),
-        Err(std::env::VarError::NotPresent)
-    );
-}
+assert_eq!(
+    std::env::var("LD_PRELOAD"),
+    Err(std::env::VarError::NotPresent)
+);
 ```

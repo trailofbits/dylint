@@ -26,21 +26,17 @@ call, this lint may result in a false positive, though I bet there won't be many
 ### Example
 
 ```rust
-fn main() {
-    let x = 1;
-    if matches!(x, 123) | matches!(x, 256) {
-        println!("Matches");
-    }
+let x = 1;
+if matches!(x, 123) | matches!(x, 256) {
+    println!("Matches");
 }
 ```
 
 Use instead:
 
 ```rust
-fn main() {
-    let x = 1;
-    if matches!(x, 123 | 256) {
-        println!("Matches");
-    }
+let x = 1;
+if matches!(x, 123 | 256) {
+    println!("Matches");
 }
 ```
