@@ -19,7 +19,7 @@ Calling a non-thread-safe function in one test could affect the outcome of anoth
 
 ### Example
 
-```rust
+```rust,no_run
 #[test]
 fn set_var() {
     std::env::set_var("KEY", "SOME_VALUE");
@@ -29,7 +29,7 @@ fn set_var() {
 
 Use instead:
 
-```rust
+```rust,no_run
 #[test]
 fn set_var() {
     std::process::Command::new("env")
