@@ -47,14 +47,12 @@ dylint_linting::declare_late_lint! {
     ///
     /// ```
     /// // See ../nonexistent/path/file.rs for implementation details
-    /// fn main() {}
     /// ```
     ///
     /// Use instead:
     ///
     /// ```
     /// // See ../actual/path/file.rs for implementation details
-    /// fn main() {}
     /// ```
     pub NONEXISTENT_PATH_IN_COMMENT,
     Warn,

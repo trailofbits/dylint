@@ -32,12 +32,10 @@ lint doesn't check for project root.
 
 ```
 // See ../nonexistent/path/file.rs for implementation details
-fn main() {}
 ```
 
 Use instead:
 
 ```
 // See ../actual/path/file.rs for implementation details
-fn main() {}
 ```
