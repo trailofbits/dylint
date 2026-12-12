@@ -1,4 +1,4 @@
-use super::{IGNORED_INHERENTS, WATCHED_INHERENTS};
+use super::{IGNORED_INHERENTS, WATCHED_INHERENTS, caller_clauses};
 use clippy_utils::paths::{PathNS, lookup_path};
 use dylint_internal::match_def_path;
 use rustc_hir::{Safety, def_id::DefId};
@@ -270,7 +270,7 @@ fn strip_as_ref<'tcx>(
     def_id: DefId,
     ty: ty::Ty<'tcx>,
 ) -> Option<ty::Ty<'tcx>> {
-    cx.tcx.param_env(def_id).caller_bounds().find_map(|clause| {
+    caller_clauses(cx, def_id).find_map(|clause| {
         if let ty::ClauseKind::Trait(ty::TraitClause { trait_ref, .. }) =
             clause.kind().skip_binder()
             && cx.tcx.get_diagnostic_item(sym::AsRef) == Some(trait_ref.def_id)
