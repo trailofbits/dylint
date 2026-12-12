@@ -63,6 +63,9 @@ fn collect_toolchains() -> Result<Vec<(String, PathBuf)>> {
         let path = result
             .map(PathBuf::from)
             .with_context(|| "Could not read from `git ls-files`")?;
+        if path.is_dir() {
+            continue;
+        }
         if path
             .file_stem()
             .and_then(OsStr::to_str)

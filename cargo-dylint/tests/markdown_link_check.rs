@@ -56,6 +56,7 @@ fn markdown_link_check() {
     let walk = ignore::WalkBuilder::new(root)
         .standard_filters(false)
         .git_ignore(true)
+        .filter_entry(|entry| entry.file_name() != "submodules")
         .build();
 
     for entry in walk {
