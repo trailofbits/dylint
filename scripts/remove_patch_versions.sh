@@ -13,4 +13,4 @@ WORKSPACE="$(realpath "$SCRIPTS"/..)"
 
 cd "$WORKSPACE"
 
-find . -name Cargo.toml -exec sed -i '/^version\>/!s/"\([0-9]\+\.[0-9]\+\)\.[0-9]\+"/"\1"/' {} \;
+find . -path ./submodules -prune -o -name Cargo.toml -exec sed -i '/^version\>/!s/"\([0-9]\+\.[0-9]\+\)\.[0-9]\+"/"\1"/' {} \;
