@@ -33,7 +33,7 @@ declare_lint! {
     ///
     /// ### Example
     ///
-    /// ```rust
+    /// ```rust,no_run
     /// #[test]
     /// fn set_var() {
     ///     std::env::set_var("KEY", "SOME_VALUE");
@@ -43,7 +43,7 @@ declare_lint! {
     ///
     /// Use instead:
     ///
-    /// ```rust
+    /// ```rust,no_run
     /// #[test]
     /// fn set_var() {
     ///     std::process::Command::new("env")
