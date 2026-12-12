@@ -48,9 +48,9 @@ for EXAMPLE in examples/general examples/supplementary examples/restriction $EXP
             # cargo build --all-targets
             popd
         fi
+    else
+        RUST_LOG=debug $CARGO_DYLINT upgrade "$EXAMPLE"
     fi
-
-    RUST_LOG=debug $CARGO_DYLINT upgrade "$EXAMPLE"
 done
 
 if git diff --exit-code; then
