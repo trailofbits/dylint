@@ -15,7 +15,8 @@ fn write_dylint_driver_manifest_dir() {
     let out_dir = env::var(env::OUT_DIR).unwrap();
 
     #[cfg_attr(dylint_lib = "general", allow(abs_home_path))]
-    let dylint_manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dylint_manifest_dir =
+        Path::new(option_env!("DYLINT_MANIFEST_DIR").unwrap_or(env!("CARGO_MANIFEST_DIR")));
 
     let dylint_driver_manifest_dir = if cfg!(feature = "__driver_from_crates_io")
         || dylint_manifest_dir.starts_with(cargo_home)

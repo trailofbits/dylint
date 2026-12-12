@@ -41,13 +41,10 @@
                   pkgs.zlib
                 ];
 
-                # dzmitry-lahoda: Dylint builds the driver for the lint's toolchain at runtime.
-                postPatch = ''
-                  substituteInPlace dylint/build.rs \
-                    --replace-fail 'Path::new(env!("CARGO_MANIFEST_DIR"))' 'Path::new("${src}/dylint")'
-                '';
+                # Dylint builds the driver for the lint's toolchain at runtime.
+                env.DYLINT_MANIFEST_DIR = "${src}/dylint";
 
-                # dzmitry-lahoda: Integration tests download Rust toolchains and lint repositories.
+                # Integration tests download Rust toolchains and lint repositories.
                 doCheck = false;
                 postInstall = ''
                   wrapProgram "$out/bin/cargo-dylint" \
