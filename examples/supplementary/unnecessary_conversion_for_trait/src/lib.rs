@@ -26,8 +26,7 @@ use rustc_index::bit_set::DenseBitSet;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_lint::{LateContext, LateLintPass};
 use rustc_middle::ty::{
-    self, ClauseKind, EarlyBinder, FnDef, FnSig, GenericArgsRef, Param, ParamTy, ProjectionClause,
-    Ty,
+    self, ClauseKind, EarlyBinder, FnDef, FnSig, GenericArgs, Param, ParamTy, ProjectionClause, Ty,
     adjustment::{Adjust, Adjustment, AutoBorrow},
 };
 use rustc_span::symbol::Symbol;
@@ -518,7 +517,7 @@ fn get_callee_generic_args_and_args<'tcx>(
     expr: &'tcx Expr<'tcx>,
 ) -> Option<(
     DefId,
-    GenericArgsRef<'tcx>,
+    GenericArgs<'tcx>,
     Option<&'tcx Expr<'tcx>>,
     &'tcx [Expr<'tcx>],
 )> {
@@ -606,7 +605,7 @@ fn inner_arg_implements_traits<'tcx>(
     cx: &LateContext<'tcx>,
     callee_def_id: DefId,
     fn_sig: FnSig<'tcx>,
-    generic_args_with_expr_ty: GenericArgsRef<'tcx>,
+    generic_args_with_expr_ty: GenericArgs<'tcx>,
     arg_index: usize,
     param_ty: ParamTy,
     new_ty: Ty<'tcx>,
@@ -647,7 +646,7 @@ fn inner_arg_implements_traits<'tcx>(
         return false;
     }
 
-    let mut substs_with_new_ty = generic_args_with_expr_ty.to_vec();
+    let mut substs_with_new_ty = generic_args_with_expr_ty.as_slice().to_vec();
 
     if !replace_types(
         cx,

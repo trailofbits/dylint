@@ -218,7 +218,7 @@ fn replace_ty_params_with_global_ty<'tcx>(
     .next()
     .unwrap();
     let global_adt_def = cx.tcx.adt_def(global_def_id);
-    let global_ty = ty::Ty::new_adt(cx.tcx, global_adt_def, ty::List::empty());
+    let global_ty = ty::Ty::new_adt(cx.tcx, global_adt_def, ty::GenericArgs::empty());
     ty::BottomUpFolder {
         tcx: cx.tcx,
         ty_op: |ty| {

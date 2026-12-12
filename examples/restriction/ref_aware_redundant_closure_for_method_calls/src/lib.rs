@@ -31,7 +31,7 @@ use rustc_infer::infer::TyCtxtInferExt;
 use rustc_lint::{LateContext, LateLintPass};
 use rustc_middle::ty::{
     self, Binder, ClosureArgs, ClosureKind, EarlyBinder, FnSig, GenericArg, GenericArgKind,
-    GenericArgsRef, ImplPolarity, List, Region, RegionKind, Ty, TyCtxt, TypeVisitableExt,
+    GenericArgs, ImplPolarity, List, Region, RegionKind, Ty, TyCtxt, TypeVisitableExt,
     TypeckResults,
 };
 use rustc_trait_selection::error_reporting::InferCtxtErrorExt as _;
@@ -352,7 +352,9 @@ fn has_late_bound_to_non_late_bound_regions(from_sig: FnSig<'_>, to_sig: FnSig<'
 
     fn check_ty(from_ty: Ty<'_>, to_ty: Ty<'_>) -> bool {
         match (from_ty.kind(), to_ty.kind()) {
-            (&ty::Adt(_, from_subs), &ty::Adt(_, to_subs)) => check_subs(from_subs, to_subs),
+            (&ty::Adt(_, from_subs), &ty::Adt(_, to_subs)) => {
+                check_subs(from_subs.as_slice(), to_subs.as_slice())
+            }
             (&ty::Array(from_ty, _), &ty::Array(to_ty, _))
             | (&ty::Slice(from_ty), &ty::Slice(to_ty)) => check_ty(from_ty, to_ty),
             (&ty::Ref(from_region, from_ty, _), &ty::Ref(to_region, to_ty, _)) => {
@@ -383,7 +385,7 @@ fn has_late_bound_to_non_late_bound_regions(from_sig: FnSig<'_>, to_sig: FnSig<'
 fn get_ufcs_type_name<'tcx>(
     cx: &LateContext<'tcx>,
     method_def_id: DefId,
-    args: GenericArgsRef<'tcx>,
+    args: GenericArgs<'tcx>,
 ) -> String {
     let assoc_item = cx.tcx.associated_item(method_def_id);
     let def_id = assoc_item.container_id(cx.tcx);
