@@ -13,6 +13,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  DYLINT_CLIPPY_REPO: ${{ github.workspace }}/submodules/rust-clippy
   DYLINT_HOME: ~/.dylint
   DYLINT_LIBRARIES_DIR: ~/.dylint/libraries
 
@@ -107,6 +108,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          submodules: true
 
       # smoelius: The `nightly_toolchain` test makes sense only if the nightly driver is cached.
       - uses: actions/cache@v6
