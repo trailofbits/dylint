@@ -1,11 +1,15 @@
 #![cfg(not(coverage))]
 
 use anyhow::Result;
-use assert_cmd::{Command, cargo::cargo_bin_cmd};
+use assert_cmd::{
+    assert::OutputAssertExt,
+    cargo::{cargo_bin, cargo_bin_cmd},
+};
 use cargo_metadata::{Dependency, Metadata};
 use dylint_internal::{
     cargo::{current_metadata, metadata},
     env, examples,
+    rustup::SanitizeEnvironment,
 };
 use regex::Regex;
 use semver::{Op, Version};
@@ -17,6 +21,7 @@ use std::{
     fs::{read_dir, read_to_string, write},
     ops::Range,
     path::{Component, Path, PathBuf},
+    process::Command,
     sync::LazyLock,
 };
 
@@ -677,7 +682,9 @@ fn lint() {
     for dir_path in &dirs_to_lint {
         eprintln!("Linting in directory: {dir_path:?}");
 
-        let mut cmd = cargo_bin_cmd!("cargo-dylint");
+        #[cfg_attr(dylint_lib = "supplementary", allow(unnecessary_conversion_for_trait))]
+        let mut cmd = Command::new(cargo_bin!("cargo-dylint"));
+        cmd.sanitize_environment();
         cmd.env(env::DYLINT_RUSTFLAGS, "-D warnings");
         cmd.arg("dylint");
         cmd.args(base_flags.split_whitespace());
