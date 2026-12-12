@@ -26,7 +26,12 @@
                 inherit ((lib.importTOML ./cargo-dylint/Cargo.toml).package) version;
                 cargoLock.lockFile = ./Cargo.lock;
 
+                # Build from the store so Dylint can find the driver source at runtime.
+                env.CARGO_TARGET_DIR = "target";
                 cargoBuildFlags = [
+                  "--manifest-path"
+                  "${src}/Cargo.toml"
+                  "--locked"
                   "-p"
                   "cargo-dylint"
                   "-p"
@@ -41,8 +46,10 @@
                   pkgs.zlib
                 ];
 
-                # Dylint builds the driver for the lint's toolchain at runtime.
-                env.DYLINT_MANIFEST_DIR = "${src}/dylint";
+                # Let cargo-auditable find the vendored dependencies from the store source.
+                preBuild = ''
+                  export CARGO_HOME="$NIX_BUILD_TOP/.cargo"
+                '';
 
                 # Integration tests download Rust toolchains and lint repositories.
                 doCheck = false;
