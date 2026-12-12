@@ -1,0 +1,3 @@
+[submodule "rust-clippy"]
+	path = submodules/rust-clippy
+	url = https://github.com/rust-lang/rust-clippy
