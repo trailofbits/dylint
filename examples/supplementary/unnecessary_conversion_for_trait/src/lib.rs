@@ -26,7 +26,8 @@ use rustc_index::bit_set::DenseBitSet;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_lint::{LateContext, LateLintPass};
 use rustc_middle::ty::{
-    self, ClauseKind, EarlyBinder, FnDef, FnSig, GenericArgs, Param, ParamTy, ProjectionClause, Ty,
+    self, CallerBoundsIterator as _, Clause, ClauseKind, EarlyBinder, FnDef, FnSig, GenericArgs,
+    Param, ParamTy, ProjectionClause, Ty,
     adjustment::{Adjust, Adjustment, AutoBorrow},
 };
 use rustc_span::symbol::Symbol;
@@ -613,9 +614,7 @@ fn inner_arg_implements_traits<'tcx>(
     let destruct_trait_def_id = cx.tcx.lang_items().destruct_trait();
     let sized_trait_def_id = cx.tcx.lang_items().sized_trait();
 
-    let mut clauses = cx.tcx.param_env(callee_def_id).caller_bounds();
-    let projection_clauses = clauses
-        .clone()
+    let projection_clauses = caller_clauses(cx, callee_def_id)
         .filter_map(|clause| {
             if let ClauseKind::Projection(projection_clause) = clause.kind().skip_binder() {
                 Some(projection_clause)
@@ -626,8 +625,7 @@ fn inner_arg_implements_traits<'tcx>(
         .collect::<Vec<_>>();
 
     // If no traits were found, or only the `Destruct`, `Sized`, or `Any` traits were found, return.
-    if clauses
-        .clone()
+    if caller_clauses(cx, callee_def_id)
         .filter_map(|clause| {
             if let ClauseKind::Trait(trait_clause) = clause.kind().skip_binder()
                 && trait_clause.trait_ref.self_ty() == param_ty.to_ty(cx.tcx)
@@ -660,7 +658,7 @@ fn inner_arg_implements_traits<'tcx>(
         return false;
     }
 
-    clauses.all(|clause| {
+    caller_clauses(cx, callee_def_id).all(|clause| {
         let instantiated_clause = EarlyBinder::bind(cx.tcx, clause)
             .instantiate(cx.tcx, substs_with_new_ty.as_slice())
             .skip_norm_wip();
@@ -675,6 +673,21 @@ fn inner_arg_implements_traits<'tcx>(
             .build(cx.typing_mode())
             .predicate_must_hold_modulo_regions(&obligation)
     })
+}
+
+// `caller_clauses` was copied from Clippy:
+// https://github.com/rust-lang/rust-clippy/blob/2dd71153b54873bce06a89b65653f346fb528d13/clippy_lints/src/methods/unnecessary_to_owned.rs#L536-L539
+
+/// Returns all caller bounds in the `ParamEnv` of `def_id`.
+fn caller_clauses<'tcx>(
+    cx: &LateContext<'tcx>,
+    def_id: DefId,
+) -> impl Iterator<Item = Clause<'tcx>> {
+    cx.tcx
+        .param_env(def_id)
+        .caller_bounds()
+        .all_clauses(cx.tcx)
+        .iter()
 }
 
 // smoelius: `replace_types` was copied from:
