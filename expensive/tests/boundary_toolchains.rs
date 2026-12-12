@@ -18,6 +18,10 @@ use tempfile::tempdir;
 // smoelius: Put recent boundaries first, since they're more likely to cause problems.
 // smoelius: The relevant PRs and merge commits appear before each boundary.
 const BOUNDARIES: &[(&str, &str)] = &[
+    // smoelius: `declare_lint!` now uses default field values.
+    // https://github.com/rust-lang/rust/pull/164329
+    // https://github.com/rust-lang/rust/commit/47444f2d9f1b8acac3ec8c6bab87e9c4732148c2
+    ("nightly-2026-10-21", "nightly-2026-10-22"),
     // smoelius: `rustc_driver::run_compiler` was renamed to `compiler_entrypoint`.
     // https://github.com/rust-lang/rust/pull/163647
     // https://github.com/rust-lang/rust/commit/b624ec2764a41ea7289305194773e30f416f54e1

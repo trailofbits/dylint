@@ -102,20 +102,8 @@ mod tests {
         test("--forbid=clippy::assertions-on-constants", Assert::failure);
     }
 
-    // smoelius: Here is why the below uses of `env_remove` and `env` are needed:
-    // - `dylint_testing::ui_test_example` above sets `DYLINT_LIBRARY_PATH`. Having this environment
-    //   variable set causes "found multiple libraries" errors when Dylint is run directly. Hence,
-    //   the variable must be unset before Dylint can be run directly.
-    // - Setting `RUSTFLAGS` forces `cargo check` to be re-run. Unfortunately, this also forces
-    //   `cargo-dylint` to be rebuilt, which causes problems on Windows, hence the need for the
-    //   mutex.
-    // smoelius: Invoking `cargo-dylint` directly by path, rather than through `cargo run`, avoids
-    // the rebuilding problem. But oddly enough, the tests are faster with the mutex than without.
-    // smoelius: The real reason this test is slow is that setting `RUSTFLAGS` causes the metadata
-    // entries to be rebuilt. Running `clippy` once and passing `--no-build` thereafter avoids this
-    // problem.
-    // smoelius: Metadata entries are no longer rebuilt when `RUSTFLAGS` changes.
-
+    // Run Clippy once before changing the flags so subsequent runs can use --no-build.
+    // Invoking cargo-dylint directly avoids rebuilding it with the example's flags on Windows.
     fn test(rustflags: &str, assert: impl Fn(Assert) -> Assert) {
         // smoelius: This `LazyLock` should likely go in `dylint_internal::testing`.
         static CARGO_DYLINT_PATH: LazyLock<PathBuf> = LazyLock::new(|| cargo_dylint().unwrap());
@@ -126,8 +114,9 @@ mod tests {
             let mut command = Command::new(&*CARGO_DYLINT_PATH);
             command.args(["dylint", "--lib", "clippy"]);
             if let Some(rustflags) = example_rustflags {
+                // Extend build.rustflags so the lint keeps the default_field_values feature.
                 command.env(
-                    env::RUSTFLAGS,
+                    env::CARGO_BUILD_RUSTFLAGS,
                     "--cfg no_dev_dependencies ".to_owned() + rustflags,
                 );
                 command.args(["--no-build"]);
