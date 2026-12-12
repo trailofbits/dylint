@@ -20,7 +20,7 @@ if ! scripts/check_changelog.sh refs/tags/v"$1"; then
     exit 1
 fi
 
-find . -name Cargo.toml |
+find . -path ./submodules -prune -o -name Cargo.toml -print |
 grep -vw fixtures |
 grep -vw template |
 xargs -n 1 sed -i "{
@@ -29,7 +29,7 @@ s/^version = \"[^\"]*\"$/$VERSION/
 
 REQ="${VERSION/\"/\"=}"
 
-find . -name Cargo.toml -exec sed -i "/^dylint/{
+find . -path ./submodules -prune -o -name Cargo.toml -exec sed -i "/^dylint/{
 s/^\(.*\)\<version = \"[^\"]*\"\(.*\)$/\1$REQ\2/
 }" {} \;
 

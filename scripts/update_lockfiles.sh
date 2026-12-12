@@ -14,7 +14,7 @@ WORKSPACE="$(realpath "$SCRIPTS"/..)"
 cd "$WORKSPACE"
 
 # smoelius: `template` must be handled specially.
-find . -name Cargo.toml |
+find . -path ./submodules -prune -o -name Cargo.toml -print |
 grep -vw template |
 while read -r X; do
     cargo update --manifest-path "$X"
