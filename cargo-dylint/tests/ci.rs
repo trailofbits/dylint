@@ -558,8 +558,12 @@ fn prettier_examples_and_template() {
 #[cfg_attr(windows, ignore)]
 #[test]
 fn rustdoc_prettier() {
+    let paths = walkdir(true)
+        .with_extension("rs")
+        .map(|entry| entry.unwrap().into_path());
     Command::new("rustdoc-prettier")
-        .args(["--check", "./**/*.rs"])
+        .arg("--check")
+        .args(paths)
         .assert()
         .success();
 }
@@ -721,7 +725,10 @@ fn walkdir(include_examples: bool) -> ignore::Walk {
     builder
         .standard_filters(false)
         .git_ignore(true)
-        .filter_entry(move |entry| include_examples || entry.file_name() != "examples");
+        .filter_entry(move |entry| {
+            entry.file_name() != "submodules"
+                && (include_examples || entry.file_name() != "examples")
+        });
     builder.build()
 }
 
