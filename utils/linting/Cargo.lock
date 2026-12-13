@@ -137,7 +137,7 @@ dependencies = [
  "assert_cmd",
  "cargo_metadata",
  "dylint_internal",
- "paste",
+ "pastey",
  "rustc_version",
  "rustversion",
  "serde",
@@ -282,12 +282,6 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
-
-[[package]]
-name = "paste"
-version = "1.0.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
 name = "pastey"
