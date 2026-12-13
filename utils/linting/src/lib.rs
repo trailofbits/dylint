@@ -231,7 +231,7 @@ pub use config::{Error as ConfigError, Result as ConfigResult};
 
 pub const DYLINT_VERSION: &str = "0.1.0";
 
-pub use paste;
+pub use pastey as paste;
 
 #[rustversion::before(2026-08-21)]
 #[doc(hidden)]
