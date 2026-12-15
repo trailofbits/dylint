@@ -38,3 +38,12 @@ roots = [
     "experimental/derive_opportunity",
     "experimental/missing_doc_comment_llm",
 ]
+# smoelius: Work around: https://github.com/briansmith/ring/issues/2454
+env.remove = [
+    "CARGO_CFG_TARGET_ARCH",
+    "CARGO_CFG_TARGET_ENDIAN",
+    "CARGO_CFG_TARGET_ENV",
+    "CARGO_CFG_TARGET_OS",
+    "CARGO_MANIFEST_DIR",
+    "CARGO_PKG_NAME",
+]
