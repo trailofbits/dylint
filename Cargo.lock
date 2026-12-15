@@ -1186,9 +1186,9 @@ dependencies = [
 
 [[package]]
 name = "nested_workspace"
-version = "3.2.2"
+version = "3.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e756108bcde434f60205cd854c79a266e6ad36e68a879ad144f9dd1705b566d"
+checksum = "f481684f8d5128c2aaabd7aa4015a91c60964e7e452f95338dbf35d0fa504204"
 dependencies = [
  "anstyle",
  "anyhow",
