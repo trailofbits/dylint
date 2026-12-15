@@ -78,12 +78,12 @@ pub struct LibrarySelection {
     /// Path containing library packages.
     pub path: Option<String>,
 
-    #[deprecated(note = "use `path`")]
+    #[deprecated(since = "6.4.0", note = "use `path`")]
     pub paths: Vec<String>,
 
     /// A subdirectory pattern to select library packages, combined with
     /// [`patterns`](Self::patterns).
-    #[deprecated(note = "use `patterns`")]
+    #[deprecated(since = "6.2.0", note = "use `patterns`")]
     pub pattern: Option<String>,
 
     /// Subdirectories of the `--git` or `--path` argument containing library packages.
