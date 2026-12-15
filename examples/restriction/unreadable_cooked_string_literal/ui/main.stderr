@@ -54,5 +54,47 @@ warning: cooked string literal that would be more readable raw
 LL |     let _ = "two quote /"## hashes to the right";
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `r###"two quote "## hashes to the right"###`
 
-warning: 7 warnings emitted
+warning: cooked string literal that would be more readable raw
+  --> $DIR/main.rs:15:21
+   |
+LL |     let _ = format!("roots = ['inner']/n{settings}");
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: use
+   |
+LL ~     let _ = format!(r"roots = ['inner']
+LL ~ {settings}");
+   |
+
+warning: cooked string literal that would be more readable raw
+  --> $DIR/main.rs:16:14
+   |
+LL |     println!("{settings}/n/"quoted/"");
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: use
+   |
+LL ~     println!(r#"{settings}
+LL ~ "quoted""#);
+   |
+
+warning: cooked string literal that would be more readable raw
+  --> $DIR/main.rs:17:26
+   |
+LL |     let _ = vec![format!("nested /"{}/" macro", settings)];
+   |                          ^^^^^^^^^^^^^^^^^^^^^ help: use: `r#"nested "{}" macro"#`
+
+warning: cooked string literal that would be more readable raw
+  --> $DIR/main.rs:18:21
+   |
+LL |     let _ = concat!("concat /"one/"", "concat /"two/"");
+   |                     ^^^^^^^^^^^^^^^^ help: use: `r#"concat "one""#`
+
+warning: cooked string literal that would be more readable raw
+  --> $DIR/main.rs:18:39
+   |
+LL |     let _ = concat!("concat /"one/"", "concat /"two/"");
+   |                                       ^^^^^^^^^^^^^^^^ help: use: `r#"concat "two""#`
+
+warning: 12 warnings emitted
 
