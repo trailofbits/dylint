@@ -4,16 +4,20 @@
 extern crate rustc_ast;
 extern crate rustc_errors;
 extern crate rustc_hir;
+extern crate rustc_lexer;
+extern crate rustc_span;
 
 use clippy_utils::{diagnostics::span_lint_and_sugg, source::snippet_opt};
 use regex::Regex;
 use rustc_ast::ast::{LitKind, StrStyle};
 use rustc_errors::Applicability;
-use rustc_hir::{HirId, Lit};
+use rustc_hir::{Expr, HirId, Lit};
+use rustc_lexer::{FrontmatterAllowed, LiteralKind, TokenKind, tokenize};
 use rustc_lint::{LateContext, LateLintPass};
-use std::sync::LazyLock;
+use rustc_span::{BytePos, ExpnKind, MacroKind, Span};
+use std::{collections::HashSet, sync::LazyLock};
 
-dylint_linting::declare_late_lint! {
+dylint_linting::impl_late_lint! {
     /// ### What it does
     ///
     /// Checks for cooked string literals that would be more readable as raw string literals.
@@ -41,7 +45,14 @@ dylint_linting::declare_late_lint! {
     /// ```
     pub UNREADABLE_COOKED_STRING_LITERAL,
     Warn,
-    "cooked string literals that would be more readable as raw string literals"
+    "cooked string literals that would be more readable as raw string literals",
+    UnreadableCookedStringLiteral::default()
+}
+
+#[derive(Default)]
+struct UnreadableCookedStringLiteral {
+    macro_call_sites: HashSet<Span>,
+    linted_spans: HashSet<(BytePos, BytePos)>,
 }
 
 #[cfg_attr(
@@ -58,7 +69,6 @@ fn sanity() {
     );
 }
 
-#[cfg_attr(dylint_lib = "supplementary", allow(commented_out_code))]
 impl<'tcx> LateLintPass<'tcx> for UnreadableCookedStringLiteral {
     fn check_lit(
         &mut self,
@@ -67,12 +77,66 @@ impl<'tcx> LateLintPass<'tcx> for UnreadableCookedStringLiteral {
         lit: Lit,
         _is_negated_pat: bool,
     ) {
-        if let LitKind::Str(_symbol, StrStyle::Cooked) = lit.node
+        if let LitKind::Str(_symbol, StrStyle::Cooked) = lit.node {
+            self.check_cooked_str(cx, lit.span);
+        }
+    }
+
+    // sharmis-tp: Some macros (e.g., `format!`) lower their string literal arguments into forms
+    // that `check_lit` does not see. So, for each macro invocation, find the cooked string
+    // literals among its arguments and check them directly.
+    fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {
+        let Some(call_site) = outermost_bang_macro_call_site(expr.span) else {
+            return;
+        };
+        if !self.macro_call_sites.insert(call_site) {
+            return;
+        }
+        let Some(snippet) = snippet_opt(cx, call_site) else {
+            return;
+        };
+        let mut offset = 0;
+        for token in tokenize(&snippet, FrontmatterAllowed::No) {
+            let lo = offset;
+            offset += token.len;
+            if let TokenKind::Literal {
+                kind: LiteralKind::Str { terminated: true },
+                suffix_start,
+            } = token.kind
+                && suffix_start == token.len
+            {
+                let span = call_site
+                    .with_lo(call_site.lo() + BytePos(lo))
+                    .with_hi(call_site.lo() + BytePos(offset));
+                self.check_cooked_str(cx, span);
+            }
+        }
+    }
+}
+
+/// Returns the call site of the outermost function-like macro invocation that `span` was expanded
+/// from, if any.
+fn outermost_bang_macro_call_site(mut span: Span) -> Option<Span> {
+    let mut call_site = None;
+    while span.from_expansion() {
+        let expn_data = span.ctxt().outer_expn_data();
+        if matches!(expn_data.kind, ExpnKind::Macro(MacroKind::Bang, _)) {
+            call_site = Some(expn_data.call_site);
+        }
+        span = expn_data.call_site;
+    }
+    call_site
+}
+
+impl UnreadableCookedStringLiteral {
+    #[cfg_attr(dylint_lib = "supplementary", allow(commented_out_code))]
+    fn check_cooked_str(&mut self, cx: &LateContext<'_>, span: Span) {
+        if !self.linted_spans.contains(&(span.lo(), span.hi()))
             // && let _ = dbg!(_symbol.as_str())
             // smoelius: `symbol.as_str()` gives us an unescaped string literal. But we need the
             // escaped string literal to check that it contains contains no escaped characters
             // besides '\n', '\"', or '\\'.
-            && let Some(s) = snippet_opt(cx, lit.span)
+            && let Some(s) = snippet_opt(cx, span)
             // smoelius: Strip quotes.
             && 2 <= s.len()
             && s.as_bytes()[0] == b'\"'
@@ -88,6 +152,7 @@ impl<'tcx> LateLintPass<'tcx> for UnreadableCookedStringLiteral {
                 .iter()
                 .all(|&(_, x)| b"n\"\\".contains(&x))
         {
+            self.linted_spans.insert((span.lo(), span.hi()));
             // smoelius: `symbol.as_str()` gives us an unescaped string literal, but the `{{` and
             // `}}` are also unescaped. We need to unescape the backslashed characters, but keep the
             // `{{` and `}}` escaped.
@@ -96,7 +161,7 @@ impl<'tcx> LateLintPass<'tcx> for UnreadableCookedStringLiteral {
             span_lint_and_sugg(
                 cx,
                 UNREADABLE_COOKED_STRING_LITERAL,
-                lit.span,
+                span,
                 r"cooked string literal that would be more readable raw",
                 r"use",
                 format!(r#"r{:#>n_hashes$}"{s_unescaped}"{:#>n_hashes$}"#, "", ""),
