@@ -540,6 +540,7 @@ dependencies = [
  "syntect",
  "tempfile",
  "toml",
+ "toml_edit",
  "url",
  "walkdir 3.1.0",
  "windows-sys 0.101.0",
