@@ -176,7 +176,15 @@ fn generate_lint_tables(examples_dir: &Path, categories: &[&str]) -> String {
         let desc_col_width = max(DESC_HEADER.len(), max_desc_width);
 
         // Write header
-        write!(content, "\n## {}\n\n", capitalize(category)).unwrap();
+        write!(
+            content,
+            r"
+## {}
+
+",
+            capitalize(category)
+        )
+        .unwrap();
         #[allow(clippy::uninlined_format_args)]
         writeln!(
             content,
@@ -405,7 +413,8 @@ fn license() {
             // licenses: https://opensource.stackexchange.com/a/582
             assert!(
                 re.is_match(line),
-                "failed for `{}`\n{line:?} does not match",
+                r"failed for `{}`
+{line:?} does not match",
                 path.display()
             );
         }
@@ -449,7 +458,9 @@ fn markdown_reference_links_are_sorted() {
         links_sorted.sort_unstable();
         assert!(
             links_sorted == links,
-            "contents of `{}` are not what was expected:\n{}\n",
+            r"contents of `{}` are not what was expected:
+{}
+",
             dunce::canonicalize(path).unwrap().to_string_lossy(),
             links_sorted.join("\n")
         );
