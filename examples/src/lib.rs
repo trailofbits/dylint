@@ -196,7 +196,15 @@ mod tests {
             if !output.status.success() {
                 failed_files.push(path.to_path_buf());
                 eprintln!(
-                    "rustfmt check failed for: {}\nstdout:\n```\n{}\n```\nstderr:\n```\n{}\n```",
+                    r"rustfmt check failed for: {}
+stdout:
+```
+{}
+```
+stderr:
+```
+{}
+```",
                     path.display(),
                     String::from_utf8_lossy(&output.stdout),
                     String::from_utf8_lossy(&output.stderr)
@@ -206,7 +214,8 @@ mod tests {
 
         assert!(
             failed_files.is_empty(),
-            "rustfmt check failed for the following files:\n{}",
+            r"rustfmt check failed for the following files:
+{}",
             failed_files
                 .iter()
                 .map(|p| p.display().to_string())
@@ -254,7 +263,12 @@ mod tests {
 
             assert!(
                 missing.is_empty(),
-                "Mismatch in {}\n\nMissing registered lints: {missing:?}\n\nExpected: {expected_lints:?}\nActual: {actual_lints:?}",
+                r"Mismatch in {}
+
+Missing registered lints: {missing:?}
+
+Expected: {expected_lints:?}
+Actual: {actual_lints:?}",
                 category_path.display()
             );
         }

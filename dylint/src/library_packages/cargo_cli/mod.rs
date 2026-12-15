@@ -216,7 +216,9 @@ fn git_dependency_root(url: &str, details: &TomlDetailedDependency) -> Result<Pa
                         "{:?}",
                         Result::<PathBuf>::Err(error).with_context(|| {
                             format!(
-                                "fetching packages failed\nstdout: {:?}\nstderr: {:?}",
+                                r"fetching packages failed
+stdout: {:?}
+stderr: {:?}",
                                 String::from_utf8(output.stdout).unwrap_or_default(),
                                 dummy_dependency_free_suffix(
                                     &dep_name,
