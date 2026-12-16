@@ -2,6 +2,12 @@
 
 This file records user-facing changes to packages `cargo_dylint`, `dylint`, `dylint_driver`, `dylint-link`, `dylint_linting`, and `dylint_testing`. If a change to one of those packages is missing, please [open an issue](https://github.com/trailofbits/dylint/issues).
 
+## 6.7.0
+
+- FEATURE: Enable `default_field_values` in Cargo configuration files when upgrading across nightly-2026-10-22 ([02aa08a](https://github.com/trailofbits/dylint/commit/02aa08afb6633a0e5110559eb59c5227b6c7a84c))
+- Dependency updates
+  - `paste` replaced with `pastey` in `dylint_linting` ([#2233](https://github.com/trailofbits/dylint/pull/2233))&mdash;thanks [@cmclaughlin](https://github.com/cmclaughlin)
+
 ## 6.6.0
 
 - FEATURE: Expand a leading `~` path component in `DYLINT_CLIPPY_REPO`, `DYLINT_HOME`, `DYLINT_LIBRARIES_DIR`, and each entry in `DYLINT_LIBRARY_PATH` (deprecated) ([1075d04](https://github.com/trailofbits/dylint/commit/1075d04593e7911f098448fcb9868fce02085669))
