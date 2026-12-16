@@ -9,4 +9,4 @@ thiserror v2.0.21
 thiserror-impl v1.0.69
 thiserror-impl v2.0.21
 walkdir v2.5.1
-walkdir v3.1.0
+walkdir v3.1.1
