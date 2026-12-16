@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # smoelius: Work around: https://github.com/orium/cargo-rdme/issues/301
+  CARGO_RDME_RUSTDOC_TOOLCHAIN: nightly-2026-08-11
   CARGO_TERM_COLOR: always
   DYLINT_CLIPPY_REPO: ${{ github.workspace }}/submodules/rust-clippy
   DYLINT_HOME: ~/.dylint
@@ -92,7 +94,6 @@ jobs:
               - rustdoc-prettier
             prettier: true
             rustfmt: true
-            rdme-toolchain: true
           - environment: ubuntu-latest
             package: cargo-dylint-markdown-link-check
             tools:
@@ -170,12 +171,11 @@ jobs:
       - name: Preinstall toolchains
         run: cargo run -p dylint_internal --bin preinstall-toolchains
 
-      # smoelius: Toolchain nightly-2026-08-05 is needed for cargo-rdme 2.2.0.
       - name: Install cargo-rdme toolchain
-        if: ${{ matrix.rdme-toolchain }}
+        if: ${{ matrix.package == 'cargo-dylint-ci' }}
         run: |
-          rustup toolchain add nightly-2026-08-05
-          rustup component add llvm-tools-preview rustc-dev --toolchain nightly-2026-08-05
+          rustup toolchain install "$CARGO_RDME_RUSTDOC_TOOLCHAIN" --profile minimal
+          rustup component add llvm-tools-preview rustc-dev --toolchain "$CARGO_RDME_RUSTDOC_TOOLCHAIN"
 
       - name: Fetch dependencies
         run: cargo nested fetch
