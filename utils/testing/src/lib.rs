@@ -93,12 +93,12 @@
 //!
 //! Additional documentation on `compiletest_rs` can be found in [its repository].
 //!
-//! [Dylint]: https://github.com/trailofbits/dylint/tree/master
+//! [Dylint]: https://github.com/trailofbits/dylint/tree/main
 //! [`compiletest_rs`]: https://github.com/Manishearth/compiletest-rs
 //! [`non_thread_safe_call_in_test`]:
-//!   https://github.com/trailofbits/dylint/tree/master/examples/general/non_thread_safe_call_in_test/src/lib.rs
+//!   https://github.com/trailofbits/dylint/tree/main/examples/general/non_thread_safe_call_in_test/src/lib.rs
 //! [`question_mark_in_expression`]:
-//!   https://github.com/trailofbits/dylint/tree/master/examples/restriction/question_mark_in_expression/Cargo.toml
+//!   https://github.com/trailofbits/dylint/tree/main/examples/restriction/question_mark_in_expression/Cargo.toml
 //! [`ui::Test::example`]:
 //!   https://docs.rs/dylint_testing/latest/dylint_testing/ui/struct.Test.html#method.example
 //! [`ui::Test::examples`]:
@@ -111,10 +111,9 @@
 //! [`ui_test_examples`]:
 //!   https://docs.rs/dylint_testing/latest/dylint_testing/fn.ui_test_examples.html
 //! [`ui_test`]: https://docs.rs/dylint_testing/latest/dylint_testing/fn.ui_test.html
-//! [configurable libraries]:
-//!   https://github.com/trailofbits/dylint/tree/master#configurable-libraries
+//! [configurable libraries]: https://github.com/trailofbits/dylint/tree/main#configurable-libraries
 //! [docs.rs documentation]: https://docs.rs/dylint_testing/latest/dylint_testing/
-//! [examples]: https://github.com/trailofbits/dylint/tree/master/examples
+//! [examples]: https://github.com/trailofbits/dylint/tree/main/examples
 //! [its repository]: https://github.com/Manishearth/compiletest-rs
 
 use anyhow::{Context, Result, anyhow, ensure};
