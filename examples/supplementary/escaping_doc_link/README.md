@@ -17,7 +17,7 @@ Such links will be broken on [docs.rs], for example.
 Use instead:
 
 ```rust
-//! [general-purpose lints]: https://github.com/trailofbits/dylint/tree/master/examples/general
+//! [general-purpose lints]: https://github.com/trailofbits/dylint/tree/main/examples/general
 ```
 
 [docs.rs]: https://docs.rs

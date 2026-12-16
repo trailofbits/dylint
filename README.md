@@ -100,7 +100,7 @@ The `git` field can be accompanied by a `branch`, `tag`, or `rev` option.
 libraries = [
     # All of these are valid ways to load lints from a remote git repository
     { git = "https://github.com/trailofbits/dylint", tag = "v5.0.0", pattern = "examples/general" },
-    { git = "https://github.com/trailofbits/dylint", branch = "master", pattern = "examples/general" },
+    { git = "https://github.com/trailofbits/dylint", branch = "main", pattern = "examples/general" },
     { git = "https://github.com/trailofbits/dylint", rev = "76b73b33dffa2505ad179bd5fce0134a90a055e4", pattern = "examples/general" }
 ]
 ```

@@ -35,7 +35,7 @@ dylint_linting::impl_late_lint! {
     /// Use instead:
     ///
     /// ```rust
-    /// //! [general-purpose lints]: https://github.com/trailofbits/dylint/tree/master/examples/general
+    /// //! [general-purpose lints]: https://github.com/trailofbits/dylint/tree/main/examples/general
     /// ```
     ///
     /// [docs.rs]: https://docs.rs

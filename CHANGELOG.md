@@ -445,7 +445,7 @@ This file records user-facing changes to packages `cargo_dylint`, `dylint`, `dyl
 
 ## 2.0.1
 
-- Add macros [`declare_late_lint!`, etc.](https://github.com/trailofbits/dylint/tree/master/utils/linting#declare_late_lint-etc) to `dylint_linting`. The new macros make it easier to write libraries containing just one lint (the current common case). ([#284](https://github.com/trailofbits/dylint/pull/284))
+- Add macros [`declare_late_lint!`, etc.](https://github.com/trailofbits/dylint/tree/main/utils/linting#declare_late_lint-etc) to `dylint_linting`. The new macros make it easier to write libraries containing just one lint (the current common case). ([#284](https://github.com/trailofbits/dylint/pull/284))
 - Don't iterate over `name_toolchain_map` to list lints ([1ad7da7](https://github.com/trailofbits/dylint/commit/1ad7da7cace2089231cb95e9a58515f1e2b712d6))
 
 ## 2.0.0
