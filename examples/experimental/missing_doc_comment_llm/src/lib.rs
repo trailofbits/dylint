@@ -244,7 +244,12 @@ impl<'tcx> LateLintPass<'tcx> for MissingDocCommentLlm {
 impl MissingDocCommentLlm {
     fn prompt_from_snippet(&self, snippet: &str) -> String {
         format!(
-            "```rust\n{snippet}\n```\n{}\n```rust\n",
+            r"```rust
+{snippet}
+```
+{}
+```rust
+",
             self.config.prompt.as_deref().unwrap_or(DEFAULT_PROMPT)
         )
     }
