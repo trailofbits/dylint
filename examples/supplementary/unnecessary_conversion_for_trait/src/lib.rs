@@ -280,15 +280,21 @@ impl<'tcx> LateLintPass<'tcx> for UnnecessaryConversionForTrait {
                 } else if maybe_arg.span.from_expansion()
                     && let Some(span) = maybe_arg.span.parent_callsite()
                 {
-                    // smoelius: This message could be more informative.
-                    span_lint_and_help(
-                        cx,
-                        UNNECESSARY_CONVERSION_FOR_TRAIT,
-                        span,
-                        msg,
-                        None,
-                        "use the macro arguments directly",
-                    );
+                    // sharmis-tp: Removing a conversion produced by an arbitrary macro need not
+                    // leave the macro's arguments. For example, `assert_cmd`'s `cargo_bin!` looks
+                    // up an environment variable before calling `Path::new`. So only lint
+                    // expansions of macros known to wrap their arguments directly. See #2235.
+                    if is_allowlisted_macro_expansion(cx, maybe_arg) {
+                        // smoelius: This message could be more informative.
+                        span_lint_and_help(
+                            cx,
+                            UNNECESSARY_CONVERSION_FOR_TRAIT,
+                            span,
+                            msg,
+                            None,
+                            "use the macro arguments directly",
+                        );
+                    }
                 } else if let Some(snippet) = snippet_opt(cx, inner_arg.span) {
                     span_lint_and_sugg(
                         cx,
@@ -434,6 +440,16 @@ mod ui {
         assert!(!enabled("CHECK_INHERENTS"));
 
         dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui/false_positive");
+    }
+
+    #[test]
+    fn macro_expansion() {
+        let _lock = MUTEX.lock().unwrap();
+
+        assert!(!enabled("COVERAGE"));
+        assert!(!enabled("CHECK_INHERENTS"));
+
+        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "macro_expansion");
     }
 
     #[test]
@@ -762,6 +778,19 @@ fn enabled(name: &str) -> bool {
 
 fn option(name: &str) -> String {
     env!("CARGO_PKG_NAME").to_uppercase() + "_" + name
+}
+
+/// Macros whose expansions wrap their arguments directly, so that removing a conversion in the
+/// expansion leaves the caller's arguments.
+const ALLOWLISTED_MACROS: &[Symbol] = &[sym::vec_macro];
+
+fn is_allowlisted_macro_expansion(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
+    expr.span
+        .ctxt()
+        .outer_expn_data()
+        .macro_def_id
+        .and_then(|def_id| cx.tcx.get_diagnostic_name(def_id))
+        .is_some_and(|name| ALLOWLISTED_MACROS.contains(&name))
 }
 
 fn coverage_path(krate: &str) -> PathBuf {
