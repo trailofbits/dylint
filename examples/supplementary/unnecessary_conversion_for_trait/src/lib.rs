@@ -334,19 +334,6 @@ impl<'tcx> LateLintPass<'tcx> for UnnecessaryConversionForTrait {
     }
 }
 
-/// Macros whose expansions wrap their arguments directly, so that removing a conversion in the
-/// expansion leaves the caller's arguments.
-const ALLOWLISTED_MACROS: &[Symbol] = &[sym::vec_macro];
-
-fn is_allowlisted_macro_expansion(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
-    expr.span
-        .ctxt()
-        .outer_expn_data()
-        .macro_def_id
-        .and_then(|def_id| cx.tcx.get_diagnostic_name(def_id))
-        .is_some_and(|name| ALLOWLISTED_MACROS.contains(&name))
-}
-
 #[cfg(test)]
 mod sort {
     use super::*;
@@ -791,6 +778,19 @@ fn enabled(name: &str) -> bool {
 
 fn option(name: &str) -> String {
     env!("CARGO_PKG_NAME").to_uppercase() + "_" + name
+}
+
+/// Macros whose expansions wrap their arguments directly, so that removing a conversion in the
+/// expansion leaves the caller's arguments.
+const ALLOWLISTED_MACROS: &[Symbol] = &[sym::vec_macro];
+
+fn is_allowlisted_macro_expansion(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
+    expr.span
+        .ctxt()
+        .outer_expn_data()
+        .macro_def_id
+        .and_then(|def_id| cx.tcx.get_diagnostic_name(def_id))
+        .is_some_and(|name| ALLOWLISTED_MACROS.contains(&name))
 }
 
 fn coverage_path(krate: &str) -> PathBuf {
