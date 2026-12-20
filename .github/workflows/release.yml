@@ -138,7 +138,7 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - uses: taiki-e/install-action@v2.90.18
+      - uses: taiki-e/install-action@v2.91.3
         with:
           tool: rsign2
           fallback: cargo-install

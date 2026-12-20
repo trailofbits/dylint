@@ -129,7 +129,7 @@ jobs:
       - name: Install dylint-link
         run: cargo install --path ./dylint-link --features=__copy_library_disabled_by_default --force
 
-      - uses: taiki-e/install-action@v2.90.19
+      - uses: taiki-e/install-action@v2.91.3
         with:
           tool: ${{ join(matrix.tools, ', ') }}
 
