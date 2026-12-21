@@ -13,4 +13,17 @@ fn main() {
     let _ = Command::new(bin_path!("cargo-dylint"));
     // sharmis-tp: `vec!` wraps its arguments directly, so it is still linted.
     let _ = std::fs::write("x", vec![0]);
+
+    // smoelius: The caller borrows or converts the result of `bin_path!`.
+    let _ = Command::new(&bin_path!("cargo-dylint"));
+    let _ = Command::new(bin_path!("cargo-dylint").as_os_str());
+    let _ = Command::new(Path::new(bin_path!("cargo-dylint")));
+
+    // smoelius: The macro can also supply the borrow around a conversion written by the caller.
+    macro_rules! borrow_path {
+        (path: $path:expr) => {
+            &$path
+        };
+    }
+    let _ = Command::new(borrow_path!(path: Path::new("cargo-dylint")));
 }
