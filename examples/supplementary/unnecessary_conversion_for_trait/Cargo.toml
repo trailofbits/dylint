@@ -14,6 +14,10 @@ name = "general"
 path = "ui/general.rs"
 
 [[example]]
+name = "macro_expansion"
+path = "ui/macro_expansion.rs"
+
+[[example]]
 name = "unnecessary_to_owned"
 path = "ui/unnecessary_to_owned.rs"
 
