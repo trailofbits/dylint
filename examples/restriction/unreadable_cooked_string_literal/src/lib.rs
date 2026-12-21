@@ -78,7 +78,7 @@ impl<'tcx> LateLintPass<'tcx> for UnreadableCookedStringLiteral {
         _is_negated_pat: bool,
     ) {
         if let LitKind::Str(_symbol, StrStyle::Cooked) = lit.node {
-            self.check_cooked_str(cx, lit.span);
+            self.check_cooked_str(cx, lit.span, Applicability::MachineApplicable);
         }
     }
 
@@ -108,7 +108,10 @@ impl<'tcx> LateLintPass<'tcx> for UnreadableCookedStringLiteral {
                 let span = call_site
                     .with_lo(call_site.lo() + BytePos(lo))
                     .with_hi(call_site.lo() + BytePos(offset));
-                self.check_cooked_str(cx, span);
+                // sharmis-tp: For some macros, e.g., `stringify!`, the distinction between cooked
+                // and raw string literals matters. So suggestions for macro arguments are
+                // `MaybeIncorrect`.
+                self.check_cooked_str(cx, span, Applicability::MaybeIncorrect);
             }
         }
     }
@@ -130,7 +133,7 @@ fn outermost_bang_macro_call_site(mut span: Span) -> Option<Span> {
 
 impl UnreadableCookedStringLiteral {
     #[cfg_attr(dylint_lib = "supplementary", allow(commented_out_code))]
-    fn check_cooked_str(&mut self, cx: &LateContext<'_>, span: Span) {
+    fn check_cooked_str(&mut self, cx: &LateContext<'_>, span: Span, applicability: Applicability) {
         if !self.linted_spans.contains(&(span.lo(), span.hi()))
             // && let _ = dbg!(_symbol.as_str())
             // smoelius: `symbol.as_str()` gives us an unescaped string literal. But we need the
@@ -165,7 +168,7 @@ impl UnreadableCookedStringLiteral {
                 r"cooked string literal that would be more readable raw",
                 r"use",
                 format!(r#"r{:#>n_hashes$}"{s_unescaped}"{:#>n_hashes$}"#, "", ""),
-                Applicability::MachineApplicable,
+                applicability,
             );
         }
     }
