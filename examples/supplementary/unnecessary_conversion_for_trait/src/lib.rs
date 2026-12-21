@@ -239,6 +239,11 @@ impl<'tcx> LateLintPass<'tcx> for UnnecessaryConversionForTrait {
                             }
                             break;
                         }
+                        // smoelius: Check each conversion because `maybe_arg` can be a borrow
+                        // or method call written outside the macro.
+                        if expr.span.from_expansion() && !is_allowlisted_macro_expansion(cx, expr) {
+                            return None;
+                        }
                         self.callee_paths.insert(
                             inner_callee_path
                                 .into_iter()
