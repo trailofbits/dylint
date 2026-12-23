@@ -7,7 +7,7 @@ use dylint_internal::{
 };
 use predicates::prelude::*;
 use std::{
-    fs::{OpenOptions, read_to_string, write},
+    fs::{OpenOptions, create_dir, read_to_string, write},
     io::Write,
     path::{Path, PathBuf},
 };
@@ -35,7 +35,7 @@ fn array_pattern() {
 fn edition_2021() {
     use assert_cmd::assert::OutputAssertExt;
     use dylint_internal::rustup::SanitizeEnvironment;
-    use std::{fs::create_dir, os::unix::fs::symlink, path::Path};
+    use std::os::unix::fs::symlink;
 
     let cargo_home = tempdir().unwrap();
     let cargo_home_bin = cargo_home.path().join("bin");
@@ -322,6 +322,46 @@ fn libraries_dir_separates_git_revisions_inner(copy_with_dylint_link: bool) {
     for path in [first_path, second_path] {
         assert!(path.is_file(), "{}", path.display());
     }
+}
+
+#[test]
+fn git_library_path_depends_on_package_subdirectory() {
+    let libraries_dir = tempdir().unwrap();
+    let repository_dir = tempdir().unwrap();
+    let repository = git2::Repository::init(&repository_dir).unwrap();
+    for name in ["first", "second"] {
+        let package_root = repository_dir.path().join(name);
+        create_dir(&package_root).unwrap();
+        write(
+            package_root.join("Cargo.toml"),
+            r#"
+[package]
+name = "library"
+version = "0.1.0"
+
+[lib]
+path = "lib.rs"
+crate-type = ["cdylib"]
+"#,
+        )
+        .unwrap();
+        write(package_root.join("lib.rs"), "").unwrap();
+    }
+    commit_all(&repository);
+    let url = url::Url::from_directory_path(&repository_dir).unwrap();
+    let checkout = tempdir().unwrap();
+    git2::Repository::clone(url.as_str(), &checkout).unwrap();
+
+    let path =
+        |root: &Path, name: &str| library_path(&libraries_dir, root.join(name), Some(url.as_str()));
+    let first = path(repository_dir.path(), "first");
+
+    // Identical packages in different subdirectories of a Git repository should have distinct
+    // library paths.
+    assert_ne!(first, path(repository_dir.path(), "second"));
+
+    // The same package should have the same library path across checkouts of the same revision.
+    assert_eq!(first, path(checkout.path(), "first"));
 }
 
 fn commit_all(repository: &git2::Repository) -> git2::Oid {
