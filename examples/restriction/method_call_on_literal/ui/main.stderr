@@ -1,0 +1,70 @@
+warning: method call on a literal
+  --> $DIR/main.rs:4:13
+   |
+LL |     let _ = true.then_some(1);
+   |             ^^^^^^^^^^^^^^^^^ help: use: `bool::then_some(true, 1)`
+   |
+   = note: `#[warn(method_call_on_literal)]` on by default
+
+warning: method call on a literal
+  --> $DIR/main.rs:5:13
+   |
+LL |     let _ = 1_u32.count_ones();
+   |             ^^^^^^^^^^^^^^^^^^ help: use: `u32::count_ones(1_u32)`
+
+warning: method call on a literal
+  --> $DIR/main.rs:6:13
+   |
+LL |     let _ = (1.5_f64).round();
+   |             ^^^^^^^^^^^^^^^^^ help: use: `f64::round(1.5_f64)`
+
+warning: method call on a literal
+  --> $DIR/main.rs:8:13
+   |
+LL |     let _ = 'a'.is_ascii();
+   |             ^^^^^^^^^^^^^^ help: use: `char::is_ascii(&'a')`
+
+warning: method call on a literal
+  --> $DIR/main.rs:9:5
+   |
+LL |     'a'.make_ascii_uppercase();
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `char::make_ascii_uppercase(&mut 'a')`
+
+warning: method call on a literal
+  --> $DIR/main.rs:11:13
+   |
+LL |     let _ = b"abc".len();
+   |             ^^^^^^^^^^^^ help: use: `<[u8]>::len(b"abc")`
+
+warning: method call on a literal
+  --> $DIR/main.rs:13:13
+   |
+LL |     let _ = "hello".to_owned();
+   |             ^^^^^^^^^^^^^^^^^^ help: use: `str::to_owned("hello")`
+
+warning: method call on a literal
+  --> $DIR/main.rs:14:21
+   |
+LL |     let _: String = "abc".into();
+   |                     ^^^^^^^^^^^^ help: use: `<&str>::into("abc")`
+
+warning: method call on a literal
+  --> $DIR/main.rs:15:13
+   |
+LL |     let _ = "1".parse::<u32>();
+   |             ^^^^^^^^^^^^^^^^^^ help: use: `str::parse::<u32>("1")`
+
+warning: method call on a literal
+  --> $DIR/main.rs:16:13
+   |
+LL |     let _ = "a b".replace("a", "c");
+   |             ^^^^^^^^^^^^^^^^^^^^^^^ help: use: `str::replace("a b", "a", "c")`
+
+warning: method call on a literal
+  --> $DIR/main.rs:17:13
+   |
+LL |     let _ = "input".trim().is_empty();
+   |             ^^^^^^^^^^^^^^ help: use: `str::trim("input")`
+
+warning: 11 warnings emitted
+

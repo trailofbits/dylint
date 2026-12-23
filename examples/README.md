@@ -49,6 +49,7 @@ The example libraries are separated into the following three categories:
 | [`const_path_join`](./restriction/const_path_join)                                                           | Joining of constant path components                                                   |
 | [`env_literal`](./restriction/env_literal)                                                                   | Environment variables referred to with string literals                                |
 | [`inconsistent_qualification`](./restriction/inconsistent_qualification)                                     | Inconsistent qualification of module items                                            |
+| [`method_call_on_literal`](./restriction/method_call_on_literal)                                             | Method calls on literals                                                              |
 | [`misleading_variable_name`](./restriction/misleading_variable_name)                                         | Variables whose names suggest they have types other than the ones they have           |
 | [`non_topologically_sorted_functions`](./restriction/non_topologically_sorted_functions)                     | A lint to check the function order                                                    |
 | [`question_mark_in_expression`](./restriction/question_mark_in_expression)                                   | The `?` operator in expressions                                                       |
