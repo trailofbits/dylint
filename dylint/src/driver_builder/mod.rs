@@ -290,7 +290,7 @@ mod tests {
     fn dylint_drivers_in_tilde_home() {
         assert_eq!(
             home_dir().unwrap().join(".dylint/drivers"),
-            dylint_drivers_default(Some("~/.dylint".into())).unwrap()
+            dylint_drivers_default(Some(OsString::from("~/.dylint"))).unwrap()
         );
     }
 

@@ -117,7 +117,7 @@ mod tests {
                 // Extend build.rustflags so the lint keeps the default_field_values feature.
                 command.env(
                     env::CARGO_BUILD_RUSTFLAGS,
-                    "--cfg no_dev_dependencies ".to_owned() + rustflags,
+                    String::from("--cfg no_dev_dependencies ") + rustflags,
                 );
                 command.args(["--no-build"]);
             }

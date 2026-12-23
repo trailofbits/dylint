@@ -573,11 +573,10 @@ pub fn config<T: serde::de::DeserializeOwned>(name: &str) -> ConfigResult<Option
 /// `init_config`.
 pub fn config_toml(name: &str) -> ConfigResult<Option<toml::Value>> {
     let Some(config_table) = config::get() else {
-        return Err(ConfigError::other(
+        return Err(ConfigError::other(String::from(
             "Config is not initialized; `init_config` should have been called from \
-             `register_lints`"
-                .into(),
-        ));
+             `register_lints`",
+        )));
     };
     Ok(config_table.get(name).cloned())
 }
@@ -701,7 +700,7 @@ fn try_init_config_guarded(sess: &rustc_session::Session) -> ConfigResult<()> {
 
     let mut parent = local_crate_source_file
         .parent()
-        .ok_or_else(|| ConfigError::other("Could not get parent directory".into()))?;
+        .ok_or_else(|| ConfigError::other(String::from("Could not get parent directory")))?;
 
     // smoelius: https://users.rust-lang.org/t/pathbuf-equivalent-to-string-is-empty/24823
     if parent.as_os_str().is_empty() {

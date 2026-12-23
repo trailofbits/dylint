@@ -278,7 +278,12 @@ fn libraries_dir_separates_git_revisions_inner(copy_with_dylint_link: bool) {
 
     for (flag, reference, description, fresh) in [
         ("--rev", first.to_string(), "description goes here", true),
-        ("--tag", "first".to_owned(), "description goes here", false),
+        (
+            "--tag",
+            String::from("first"),
+            "description goes here",
+            false,
+        ),
         ("--rev", second.to_string(), "second revision", true),
         ("--rev", first.to_string(), "description goes here", false),
     ] {

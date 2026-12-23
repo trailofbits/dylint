@@ -24,7 +24,7 @@ fn write_dylint_driver_manifest_dir() {
             .is_some_and(|path| path.ends_with("target/package"))
         || env::var(env::DOCS_RS).is_ok()
     {
-        "None".to_owned()
+        String::from("None")
     } else {
         let path_buf = dylint_manifest_dir.join("../driver");
 

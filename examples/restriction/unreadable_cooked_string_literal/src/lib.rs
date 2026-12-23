@@ -150,10 +150,10 @@ impl UnreadableCookedStringLiteral {
             && let chars = escaped_chars(s).collect::<Vec<_>>()
             && chars
                 .iter()
-                .any(|&(i, x)| b"n\"".contains(&x) && i != 0 && i != s.len() - 2)
+                .any(|&(i, x)| matches!(x, b'n' | b'"') && i != 0 && i != s.len() - 2)
             && chars
                 .iter()
-                .all(|&(_, x)| b"n\"\\".contains(&x))
+                .all(|&(_, x)| matches!(x, b'n' | b'"' | b'\\'))
         {
             self.linted_spans.insert((span.lo(), span.hi()));
             // smoelius: `symbol.as_str()` gives us an unescaped string literal, but the `{{` and

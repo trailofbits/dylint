@@ -616,7 +616,7 @@ fn build_ty_and_refs_prefix<'tcx>(
             break;
         }
         ty = Ty::new_ref(cx.tcx, cx.tcx.lifetimes.re_erased, ty, mutability);
-        refs_prefix = "&".to_owned() + mutability.prefix_str() + &refs_prefix;
+        refs_prefix = String::from("&") + mutability.prefix_str() + &refs_prefix;
     }
     (ty, refs_prefix)
 }

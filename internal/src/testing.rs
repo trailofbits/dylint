@@ -108,7 +108,10 @@ fn check_dylint_dependencies(dir: &Path) -> Result<()> {
                     let version = Version::parse(env!("CARGO_PKG_VERSION")).unwrap();
                     assert!(req.matches(&version));
                 } else {
-                    assert_eq!("^".to_owned() + env!("CARGO_PKG_VERSION"), req.to_string());
+                    assert_eq!(
+                        String::from("^") + env!("CARGO_PKG_VERSION"),
+                        req.to_string()
+                    );
                 }
             }
         }

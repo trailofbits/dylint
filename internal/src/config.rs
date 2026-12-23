@@ -90,7 +90,7 @@ pub fn init_from_string(s: &str) -> Result<()> {
     let table = toml
         .as_table()
         .cloned()
-        .ok_or_else(|| Inner::Other("Value is not a table".into()))?;
+        .ok_or_else(|| Inner::Other(String::from("Value is not a table")))?;
 
     // smoelius: Rewrite this function (`init_from_string`) and eliminate the next `expect` once
     // `get_or_try_init` stabilizes: https://github.com/rust-lang/rust/issues/109737
