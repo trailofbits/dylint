@@ -97,7 +97,7 @@ impl Iterator for RevIter<'_> {
                         self.commit = commit.clone();
                         commit
                     } else {
-                        return Ok(None);
+                        return Ok(prev_rev);
                     };
                     self.repository
                         .checkout_tree(commit.as_object(), None)
@@ -139,7 +139,49 @@ impl Iterator for RevIter<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{str::FromStr, sync::LazyLock};
+    use crate::git2::Signature;
+    use std::{
+        fs::{create_dir, write},
+        path::Path,
+        str::FromStr,
+        sync::LazyLock,
+    };
+    use tempfile::tempdir;
+
+    #[test]
+    fn single_commit_repository() -> Result<()> {
+        let dir = tempdir()?;
+        let repository = Repository::init(&dir)?;
+        create_dir(dir.path().join("clippy_utils"))?;
+        let mut index = repository.index()?;
+        for (path, contents) in [
+            ("clippy_utils/Cargo.toml", "package.version = '0.1.89'"),
+            (
+                "rust-toolchain.toml",
+                "toolchain.channel = 'nightly-2025-05-14'",
+            ),
+        ] {
+            write(dir.path().join(path), contents)?;
+            index.add_path(Path::new(path))?;
+        }
+        let signature = Signature::now("Test", "test@example.com")?;
+        let oid = repository.commit(
+            Some("HEAD"),
+            &signature,
+            &signature,
+            "Initial commit",
+            &repository.find_tree(index.write_tree()?)?,
+            &[],
+        )?;
+        let revs = Revs {
+            repository: Rc::new(repository),
+        };
+        for mut iter in [revs.channel_iter()?, revs.version_iter()?] {
+            assert_eq!(Some(oid), iter.next().transpose()?.map(|rev| rev.oid));
+            assert!(iter.next().is_none());
+        }
+        Ok(())
+    }
 
     static VERSION_EXAMPLES: LazyLock<[Rev; 6]> = LazyLock::new(|| {
         [
