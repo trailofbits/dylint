@@ -149,11 +149,11 @@ mod tests {
     use tempfile::tempdir;
 
     #[test]
-    fn single_commit_repository() -> Result<()> {
-        let dir = tempdir()?;
-        let repository = Repository::init(&dir)?;
-        create_dir(dir.path().join("clippy_utils"))?;
-        let mut index = repository.index()?;
+    fn single_commit_repository() {
+        let dir = tempdir().unwrap();
+        let repository = Repository::init(&dir).unwrap();
+        create_dir(dir.path().join("clippy_utils")).unwrap();
+        let mut index = repository.index().unwrap();
         for (path, contents) in [
             ("clippy_utils/Cargo.toml", "package.version = '0.1.89'"),
             (
@@ -161,26 +161,32 @@ mod tests {
                 "toolchain.channel = 'nightly-2025-05-14'",
             ),
         ] {
-            write(dir.path().join(path), contents)?;
-            index.add_path(Path::new(path))?;
+            write(dir.path().join(path), contents).unwrap();
+            index.add_path(Path::new(path)).unwrap();
         }
-        let signature = Signature::now("Test", "test@example.com")?;
-        let oid = repository.commit(
-            Some("HEAD"),
-            &signature,
-            &signature,
-            "Initial commit",
-            &repository.find_tree(index.write_tree()?)?,
-            &[],
-        )?;
+        let signature = Signature::now("Test", "test@example.com").unwrap();
+        let tree_oid = {
+            let oid = index.write_tree().unwrap();
+            let tree = repository.find_tree(oid).unwrap();
+            repository
+                .commit(
+                    Some("HEAD"),
+                    &signature,
+                    &signature,
+                    "Initial commit",
+                    &tree,
+                    &[],
+                )
+                .unwrap()
+        };
+
         let revs = Revs {
             repository: Rc::new(repository),
         };
-        for mut iter in [revs.channel_iter()?, revs.version_iter()?] {
-            assert_eq!(Some(oid), iter.next().transpose()?.map(|rev| rev.oid));
+        for mut iter in [revs.channel_iter().unwrap(), revs.version_iter().unwrap()] {
+            assert_eq!(tree_oid, iter.next().unwrap().unwrap().oid);
             assert!(iter.next().is_none());
         }
-        Ok(())
     }
 
     static VERSION_EXAMPLES: LazyLock<[Rev; 6]> = LazyLock::new(|| {
