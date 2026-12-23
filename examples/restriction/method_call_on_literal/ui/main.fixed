@@ -1,0 +1,36 @@
+// run-rustfix
+
+fn main() {
+    let _ = bool::then_some(true, 1);
+    let _ = u32::count_ones(1_u32);
+    let _ = f64::round(1.5_f64);
+
+    let _ = char::is_ascii(&'a');
+    char::make_ascii_uppercase(&mut 'a');
+
+    let _ = <[u8]>::len(b"abc");
+
+    let _ = str::to_owned("hello");
+    let _: String = <&str>::into("abc");
+    let _ = str::parse::<u32>("1");
+    let _ = str::replace("a b", "a", "c");
+    let _ = str::trim("input").is_empty();
+
+    // The receiver is not a literal.
+    const INPUT: &str = "input";
+    let _ = INPUT.is_empty();
+    let input = "input";
+    let _ = input.is_empty();
+    let _ = (1_u32 + 2).count_ones();
+    let _ = input.contains("a");
+
+    // Ignore generated literals and calls.
+    let _ = stringify!(a).is_empty();
+
+    macro_rules! check {
+        () => {
+            "a".is_empty()
+        };
+    }
+    let _ = check!();
+}
