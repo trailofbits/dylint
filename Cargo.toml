@@ -87,7 +87,7 @@ libraries = [
     { path = "examples/general" },
     { path = "examples/supplementary" },
     { path = "examples/testing/clippy" },
-    { path = "examples/restriction/*" },
+    { path = "examples/restriction/[!.]*" },
 ]
 
 [workspace.metadata.unmaintained]
