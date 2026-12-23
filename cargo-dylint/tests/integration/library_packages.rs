@@ -257,7 +257,7 @@ fn libraries_dir_separates_git_revisions_inner(copy_with_dylint_link: bool) {
     let library_dir = tempdir().unwrap();
     new_template(library_dir.path()).unwrap();
     let repository = git2::Repository::init(&library_dir).unwrap();
-    let url = url::Url::from_directory_path(dunce::canonicalize(&library_dir).unwrap())
+    let url = url::Url::from_directory_path(&library_dir)
         .unwrap()
         .to_string();
 
