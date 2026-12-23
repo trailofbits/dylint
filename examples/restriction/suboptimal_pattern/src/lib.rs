@@ -248,7 +248,7 @@ impl<'tcx> Visitor<'tcx> for ProjectionVisitor<'tcx> {
 }
 
 fn build_tuple_pattern(ident: &str, projections: &FxHashSet<usize>, size: usize) -> String {
-    let mut buf = "(".to_owned();
+    let mut buf = String::from("(");
     for i in 0..size {
         if projections.contains(&i) {
             write!(buf, "{ident}_{i}").unwrap();

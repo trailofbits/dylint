@@ -193,7 +193,7 @@ impl<'tcx> LateLintPass<'tcx> for RedundantReference {
                         format!(" to eliminate the need for `{lifetime}`"),
                     )
                 } else {
-                    (String::new(), " instead".to_owned())
+                    (String::new(), String::from(" instead"))
                 };
                 let (subfield, (subfield_ty, access_spans)) =
                     subfield_accesses.iter().next().unwrap();

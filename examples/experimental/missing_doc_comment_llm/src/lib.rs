@@ -279,8 +279,8 @@ async fn send_request(
     if testing() {
         // Return a mock response for testing
         return Ok(CompletionResponse {
-            id: "test".to_owned(),
-            object: "chat.completion".to_owned(),
+            id: String::from("test"),
+            object: String::from("chat.completion"),
             created: 0,
             model: model.to_owned(),
             choices: vec![Choice {

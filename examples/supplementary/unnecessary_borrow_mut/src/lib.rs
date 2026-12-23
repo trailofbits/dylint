@@ -81,7 +81,7 @@ impl<'tcx> LateLintPass<'tcx> for UnnecessaryBorrowMut {
                     borrow_mut_span,
                     "borrowed reference is used only immutably",
                     "use",
-                    "borrow()".to_owned(),
+                    String::from("borrow()"),
                     Applicability::MachineApplicable,
                 );
             }

@@ -531,7 +531,7 @@ fn display_location(path: &Path) -> Result<String> {
         .canonicalize()
         .with_context(|| format!("Could not canonicalize `{}`", current_dir.display()))?;
     let Ok(path_buf) = path.canonicalize() else {
-        return Ok("<unbuilt>".to_owned());
+        return Ok(String::from("<unbuilt>"));
     };
     let parent = path_buf
         .parent()
@@ -707,8 +707,8 @@ mod tests {
             operation: opts::Operation::Check(opts::Check {
                 lib_sel: opts::LibrarySelection {
                     libs: vec![
-                        "question_mark_in_expression".to_owned(),
-                        "straggler".to_owned(),
+                        String::from("question_mark_in_expression"),
+                        String::from("straggler"),
                     ],
                     ..Default::default()
                 },
@@ -759,8 +759,8 @@ mod tests {
             operation: opts::Operation::Check(opts::Check {
                 lib_sel: opts::LibrarySelection {
                     libs: vec![
-                        "clippy".to_owned(),
-                        "question_mark_in_expression".to_owned(),
+                        String::from("clippy"),
+                        String::from("question_mark_in_expression"),
                     ],
                     ..Default::default()
                 },

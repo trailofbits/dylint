@@ -372,7 +372,7 @@ fn rustc_args<T: AsRef<OsStr>, U: AsRef<str>, V: AsRef<Path>>(
     // smoelius: `Option::is_none_or` is too recent for some toolchains we test with.
     #[allow(clippy::unnecessary_map_or)]
     if first_arg.map_or(true, |arg| !is_rustc(arg)) {
-        rustc_args.push("rustc".to_owned());
+        rustc_args.push(String::from("rustc"));
     }
     if let Some(arg) = first_arg {
         if is_rustc(arg) {
@@ -382,7 +382,7 @@ fn rustc_args<T: AsRef<OsStr>, U: AsRef<str>, V: AsRef<Path>>(
     }
     if let Some(sysroot) = sysroot {
         rustc_args.extend([
-            "--sysroot".to_owned(),
+            String::from("--sysroot"),
             sysroot.to_string_lossy().to_string(),
         ]);
     }
