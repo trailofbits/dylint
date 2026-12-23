@@ -97,7 +97,13 @@ pub fn pkg_dir(
             .ok_or_else(|| anyhow!("Could not find Git working directory"))?;
         let workdir = dunce::canonicalize(workdir)
             .with_context(|| format!("Could not canonicalize `{}`", workdir.display()))?;
-        let relative_path = root.strip_prefix(workdir)?;
+        let relative_path = root.strip_prefix(&workdir).with_context(|| {
+            format!(
+                "`{}` is not a prefix of `{}`",
+                workdir.display(),
+                root.display()
+            )
+        })?;
         let relative_path = relative_path.to_path_buf();
         let head = repository.head()?;
         let commit = head.peel_to_commit()?;
