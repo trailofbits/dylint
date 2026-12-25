@@ -183,7 +183,7 @@ mod tests {
         let revs = Revs {
             repository: Rc::new(repository),
         };
-        for mut iter in [revs.channel_iter().unwrap(), revs.version_iter().unwrap()] {
+        for mut iter in [revs.version_iter().unwrap(), revs.channel_iter().unwrap()] {
             assert_eq!(tree_oid, iter.next().unwrap().unwrap().oid);
             assert!(iter.next().is_none());
         }
