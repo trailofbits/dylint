@@ -1,7 +1,7 @@
 use crate::{non_local_effect::is_lintable_result, rvalue_places::rvalue_places};
 use clippy_utils::{
     paths::{PathLookup, PathNS},
-    type_path, value_path,
+    sym, type_path, value_path,
 };
 use rustc_hir::def_id::DefId;
 use rustc_index::{IndexVec, bit_set::DenseBitSet};
@@ -13,7 +13,6 @@ use rustc_middle::{
     },
     ty::{Adt, EarlyBinder, Ty},
 };
-use rustc_span::sym;
 use std::collections::VecDeque;
 
 // Backward dataflow analysis that, for each basic block, computes the set of locals whose errors
@@ -21,7 +20,7 @@ use std::collections::VecDeque;
 // considered "handled" if its local is:
 // - Returned via the function's return place.
 // - Passed as a `Result`-typed argument to another call (e.g., `FromResidual::from_residual`).
-// - Passed to `Result::unwrap` or `Result::expect`.
+// - Passed to `Result::unwrap`, `Result::expect`, `Result::unwrap_err`, or `Result::expect_err`.
 // - Consumed by a call to a function whose return type is `!` (panic, etc.).
 //
 // The analysis is a hand-rolled worklist rather than an `rustc_mir_dataflow::Analysis` impl
@@ -252,8 +251,13 @@ fn is_result<'tcx>(cx: &LateContext<'tcx>, ty: Ty<'tcx>) -> bool {
 }
 
 static RESULT_EXPECT: PathLookup = value_path!(core::result::Result::expect);
+static RESULT_EXPECT_ERR: PathLookup = value_path!(core::result::Result::expect_err);
 static RESULT_UNWRAP: PathLookup = value_path!(core::result::Result::unwrap);
+static RESULT_UNWRAP_ERR: PathLookup = value_path!(core::result::Result::unwrap_err);
 
 fn is_sink_function(cx: &LateContext<'_>, def_id: DefId) -> bool {
-    RESULT_EXPECT.matches(cx, def_id) || RESULT_UNWRAP.matches(cx, def_id)
+    RESULT_EXPECT.matches(cx, def_id)
+        || RESULT_EXPECT_ERR.matches(cx, def_id)
+        || RESULT_UNWRAP.matches(cx, def_id)
+        || RESULT_UNWRAP_ERR.matches(cx, def_id)
 }
