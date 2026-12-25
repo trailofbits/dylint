@@ -8,7 +8,7 @@ extern crate rustc_index;
 extern crate rustc_middle;
 extern crate rustc_span;
 
-use clippy_utils::diagnostics::span_lint_and_then;
+use clippy_utils::{diagnostics::span_lint_and_then, is_test_function};
 use rustc_data_structures::fx::FxHashMap;
 use rustc_hir::{
     def_id::{DefId, LocalDefId},
@@ -138,7 +138,7 @@ impl<'tcx> LateLintPass<'tcx> for NonLocalEffectBeforeUnhandledError {
         span: Span,
         local_def_id: LocalDefId,
     ) {
-        if span.from_expansion() {
+        if span.from_expansion() || is_test_function(cx.tcx, local_def_id) {
             return;
         }
 
@@ -288,5 +288,7 @@ fn emit_warning(cx: &LateContext<'_>, callee: &str, fn_span: Span, info: &NonLoc
 
 #[test]
 fn ui() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+    dylint_testing::ui::Test::example(env!("CARGO_PKG_NAME"), "ui")
+        .rustc_flags(["--test"])
+        .run();
 }
