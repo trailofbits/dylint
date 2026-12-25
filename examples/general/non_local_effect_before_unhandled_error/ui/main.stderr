@@ -51,7 +51,7 @@ LL |     Err(VarError::NotPresent)
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unhandled call to `non_local_effect_deref_assign`, which performs a non-local effect before returning an error
-  --> $DIR/main.rs:97:19
+  --> $DIR/main.rs:105:19
    |
 LL |     let _result = non_local_effect_deref_assign(flag);
    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -68,7 +68,7 @@ LL |     Err(VarError::NotPresent)
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unhandled call to `non_local_effect_deref_assign`, which performs a non-local effect before returning an error
-  --> $DIR/main.rs:103:19
+  --> $DIR/main.rs:111:19
    |
 LL |     let _result = non_local_effect_deref_assign(flag);
    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

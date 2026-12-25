@@ -65,6 +65,14 @@ pub fn caller_expect(flag: &mut bool) {
     non_local_effect_deref_assign(flag).expect("must succeed");
 }
 
+pub fn caller_unwrap_err(flag: &mut bool) {
+    non_local_effect_deref_assign(flag).unwrap_err();
+}
+
+pub fn caller_expect_err(flag: &mut bool) {
+    non_local_effect_deref_assign(flag).expect_err("must fail");
+}
+
 pub fn caller_match_panic(flag: &mut bool) {
     match non_local_effect_deref_assign(flag) {
         Ok(_) => {}
@@ -168,4 +176,9 @@ pub mod transitive {
         // effects.
         let _ = passthrough(flag);
     }
+}
+
+#[test]
+fn caller_ignore_let_underscore_in_test() {
+    let _ = non_local_effect_deref_assign(&mut false);
 }
