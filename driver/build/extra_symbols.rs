@@ -1,12 +1,13 @@
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use dylint_internal::{
     clippy_utils::{Rev, Revs, clippy_repository},
-    env,
+    env, home,
     rustup::{parse_channel_as_nightly, parse_toolchain},
 };
 use git2::Oid;
 use proc_macro2::TokenTree;
 use std::{
+    env::var_os,
     fs::{OpenOptions, read_to_string, write},
     io::Write,
     path::PathBuf,
@@ -28,8 +29,12 @@ pub fn build() -> Result<()> {
             .with_context(|| format!("`write` failed for `{}`", path_buf.display()))?;
         return Ok(());
     };
-    let rev = rev_from_channel(&channel)?;
-    let sym_rs = clippy_utils_sym_rs(rev.oid)?;
+    let sym_rs = if env::enabled(env::DYLINT_CLIPPY_REPO_PINNED) {
+        pinned_clippy_utils_sym_rs()?
+    } else {
+        let rev = rev_from_channel(&channel)?;
+        clippy_utils_sym_rs(rev.oid)?
+    };
     let quoted_symbols = quoted_symbols(&sym_rs)?;
     let mut file = OpenOptions::new()
         .create(true)
@@ -76,6 +81,31 @@ fn rev_from_channel(channel: &str) -> Result<Rev> {
         Some(result) => result,
         None => Err(anyhow!("Could not find revision for channel {channel}")),
     }
+}
+
+fn pinned_clippy_utils_sym_rs() -> Result<String> {
+    let path = var_os(env::DYLINT_CLIPPY_REPO).ok_or_else(|| {
+        anyhow!(
+            "{} requires {} to be set",
+            env::DYLINT_CLIPPY_REPO_PINNED,
+            env::DYLINT_CLIPPY_REPO
+        )
+    })?;
+    ensure!(
+        !path.is_empty(),
+        "{} must not be empty",
+        env::DYLINT_CLIPPY_REPO
+    );
+    let path = home::expand_leading_tilde(&PathBuf::from(path))?;
+    ensure!(
+        path.is_absolute(),
+        "{} contains `{}`, which is not absolute",
+        env::DYLINT_CLIPPY_REPO,
+        path.display()
+    );
+    let sym_path = path.join("clippy_utils/src/sym.rs");
+    read_to_string(&sym_path)
+        .with_context(|| format!("`read_to_string` failed for `{}`", sym_path.display()))
 }
 
 fn clippy_utils_sym_rs(rev: Oid) -> Result<String> {
