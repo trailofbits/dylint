@@ -10,7 +10,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "2dd71153b54873bce06a89b65653f346fb528d13" }
+clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "57957ea010d3daeff2b66731048131e012b6ef60" }
 litellm-rs = { version = "0.10.1", default-features = false }
 serde = "1.0"
 serde_json = "1.0"

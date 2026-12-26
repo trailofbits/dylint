@@ -7,7 +7,7 @@ resolver = "2"
 anyhow = "1.0"
 camino = "1.2"
 cargo_metadata = "0.23"
-clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "2dd71153b54873bce06a89b65653f346fb528d13" }
+clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "57957ea010d3daeff2b66731048131e012b6ef60" }
 daggy = "0.9"
 diesel = "2.4"
 git2 = "0.21"
