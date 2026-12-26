@@ -46,7 +46,7 @@ exclude = [".cargo", "src"]
 
 [workspace.dependencies]
 bitflags = "2.13"
-clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "2dd71153b54873bce06a89b65653f346fb528d13" }
+clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "57957ea010d3daeff2b66731048131e012b6ef60" }
 derivative = "2.2.0"
 once_cell = "1.21"
 serde = "1.0"
