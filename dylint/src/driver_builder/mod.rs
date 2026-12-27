@@ -324,12 +324,7 @@ mod tests {
     #[cfg(all(not(feature = "__driver_from_crates_io"), not(target_os = "macos")))]
     #[test]
     fn can_install_while_driver_is_running() {
-        use std::{
-            io::ErrorKind,
-            process::{Command, ExitStatus},
-            thread::sleep,
-            time::Duration,
-        };
+        use std::process::{Command, ExitStatus};
 
         const WHICH: &str = if cfg!(target_os = "windows") {
             "where"
@@ -348,23 +343,7 @@ mod tests {
             .stdout;
         let sleep_path = String::from_utf8(stdout).unwrap();
         copy(sleep_path.trim_end(), &driver).unwrap();
-
-        // dguido: A concurrent fork can briefly inherit the writable handle from copy.
-        // dguido: Retry only the fixture launch. The install below must succeed on its first try.
-        let mut command = Command::new(driver);
-        command.arg("infinity");
-        let mut result = command.spawn();
-        for delay_ms in [10, 50, 250] {
-            if !result
-                .as_ref()
-                .is_err_and(|error| error.kind() == ErrorKind::ExecutableFileBusy)
-            {
-                break;
-            }
-            sleep(Duration::from_millis(delay_ms));
-            result = command.spawn();
-        }
-        let mut child = result.unwrap();
+        let mut child = Command::new(driver).arg("infinity").spawn().unwrap();
 
         // Install should not fail with "text file busy".
         build(&opts::Dylint::default(), "nightly", tempdir.path()).unwrap();
