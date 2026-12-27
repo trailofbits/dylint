@@ -20,7 +20,8 @@ enum CargoSubcommand {
     args_conflicts_with_subcommands = true,
     after_help = r#"ENVIRONMENT VARIABLES:
 
-DYLINT_CLIPPY_REPO (default: none) is a path to a Dylint-exclusive clone of the Clippy repository.
+DYLINT_CLIPPY_REPO (default: none) is an absolute path to a local Clippy repository, which may
+be bare. Dylint reads commits starting at HEAD without changing the repository.
 
 DYLINT_CLIPPY_REPO_PINNED (default: disabled) tells the driver build script to read
 clippy_utils/src/sym.rs directly from DYLINT_CLIPPY_REPO. The sym.rs file must be compatible with
