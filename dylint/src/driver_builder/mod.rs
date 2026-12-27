@@ -13,6 +13,9 @@ use std::{
 };
 use tempfile::{NamedTempFile, tempdir};
 
+#[doc(hidden)]
+pub use build as __build;
+
 mod flock;
 
 include!(concat!(env!("OUT_DIR"), "/dylint_driver_manifest_dir.rs"));
@@ -137,7 +140,8 @@ fn is_outdated(opts: &opts::Dylint, toolchain: &str, driver: &Path) -> Result<bo
 }
 
 #[cfg_attr(dylint_lib = "supplementary", allow(commented_out_code))]
-fn build(opts: &opts::Dylint, toolchain: &str, driver_dir: &Path) -> Result<()> {
+#[doc(hidden)]
+pub fn build(opts: &opts::Dylint, toolchain: &str, driver_dir: &Path) -> Result<()> {
     let tempdir = tempdir().with_context(|| "`tempdir` failed")?;
     let package = tempdir.path();
 
@@ -313,43 +317,6 @@ mod tests {
     fn nightly() {
         let tempdir = tempdir().unwrap();
         build(&opts::Dylint::default(), "nightly", tempdir.path()).unwrap();
-    }
-
-    // smoelius: As mentioned above, `tempdir` is a temporary directory. So there should be no race
-    // here.
-    #[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
-    // smoelius: This test passes on macOS but for the wrong reason. On recent macOS versions (e.g.,
-    // Tahoe), if you copy `/bin/sleep` to you local directory and run it, it will be killed, even
-    // without `child.kill()`. I haven't yet figured out how best to address this.
-    #[cfg(all(not(feature = "__driver_from_crates_io"), not(target_os = "macos")))]
-    #[test]
-    fn can_install_while_driver_is_running() {
-        use std::process::{Command, ExitStatus};
-
-        const WHICH: &str = if cfg!(target_os = "windows") {
-            "where"
-        } else {
-            "which"
-        };
-
-        let tempdir = tempdir().unwrap();
-        let driver = tempdir.path().join("dylint-driver");
-
-        // Set tmpdir/dylint-driver to `sleep` and call it with `infinity`.
-        let stdout = Command::new(WHICH)
-            .arg("sleep")
-            .logged_output(false)
-            .unwrap()
-            .stdout;
-        let sleep_path = String::from_utf8(stdout).unwrap();
-        copy(sleep_path.trim_end(), &driver).unwrap();
-        let mut child = Command::new(driver).arg("infinity").spawn().unwrap();
-
-        // Install should not fail with "text file busy".
-        build(&opts::Dylint::default(), "nightly", tempdir.path()).unwrap();
-
-        child.kill().unwrap();
-        let _: ExitStatus = child.wait().unwrap();
     }
 
     // smoelius: The `driver_from_crates_io` test is disabled for normal CI. Run it locally with the
