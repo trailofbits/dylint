@@ -99,6 +99,7 @@ jobs:
             PACKAGE_NAME="${BINARY}-${{ matrix.target }}-v${VERSION}"
             mkdir -p "${PACKAGE_NAME}"
             cp "target/${{ matrix.target }}/release/${BINARY}" "${PACKAGE_NAME}/"
+            cp LICENSE-APACHE LICENSE-MIT "${PACKAGE_NAME}/"
 
             ARCHIVE="${PACKAGE_NAME}.tar.gz"
             tar -czf "${ARCHIVE}" "${PACKAGE_NAME}"
