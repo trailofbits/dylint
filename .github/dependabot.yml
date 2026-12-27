@@ -15,7 +15,7 @@ updates:
       - /examples/general
       - /examples/restriction
       - /examples/supplementary
-      - /examples/testing
+      - /examples/testing/*
       - /utils/linting
     groups:
       cargo:
