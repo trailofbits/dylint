@@ -6,6 +6,8 @@ updates:
       interval: weekly
       day: sunday
       time: "03:00"
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: cargo
     directories:
@@ -25,3 +27,5 @@ updates:
       interval: weekly
       day: sunday
       time: "03:00"
+    cooldown:
+      default-days: 7
