@@ -132,7 +132,7 @@ checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
 name = "dylint_driver"
-version = "6.7.0"
+version = "6.8.0"
 dependencies = [
  "anyhow",
  "dylint_internal",
@@ -150,7 +150,7 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.7.0"
+version = "6.8.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",

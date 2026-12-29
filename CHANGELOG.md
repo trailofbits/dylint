@@ -2,6 +2,19 @@
 
 This file records user-facing changes to packages `cargo_dylint`, `dylint`, `dylint_driver`, `dylint-link`, `dylint_linting`, and `dylint_testing`. If a change to one of those packages is missing, please [open an issue](https://github.com/trailofbits/dylint/issues).
 
+## 6.8.0
+
+- Rename the `master` branch to `main` ([6b20b33](https://github.com/trailofbits/dylint/commit/6b20b33e7dec6b0927b4db965b7c431e26d99d0d))
+- FEATURE: Add an experimental `auto-correct` skill for fixing lint libraries after an upgrade ([a0b22ce](https://github.com/trailofbits/dylint/commit/a0b22ce0edfbbf8c41cde179ef09e69ea30a7428))
+- Prevent a failing test in `dylint_testing` from causing subsequent tests to fail ([#2201](https://github.com/trailofbits/dylint/pull/2201))&mdash;thanks [@zerone0x](https://github.com/zerone0x)
+- Show both paths when a library package is outside the expected Git working directory ([c0951be](https://github.com/trailofbits/dylint/commit/c0951be9f605edb03ef6efaff35248ab65f80c87))
+- Include the oldest Clippy revision when searching a repository's history ([2b370da](https://github.com/trailofbits/dylint/commit/2b370daffb96879d3701682313920f51af0c007a))
+- FEATURE: Add a `dylint-driver` binary target to `dylint_driver` ([#2246](https://github.com/trailofbits/dylint/pull/2246))&mdash;thanks [@wvhulle](https://github.com/wvhulle)
+- Ship the MIT and Apache-2.0 licenses with Dylint crates and binaries ([8204156](https://github.com/trailofbits/dylint/commit/8204156705d9ea4c1353f9f5fd38299ad4ad3afc))
+- FEATURE: Add `DYLINT_CLIPPY_REPO_PINNED` to build the driver using the Clippy source tree at `DYLINT_CLIPPY_REPO` without requiring Git history or checking out a revision. Inspired by [@wvhulle](https://github.com/wvhulle)'s proposal in [#2251](https://github.com/trailofbits/dylint/pull/2251). ([9a7553a](https://github.com/trailofbits/dylint/commit/9a7553aa5a6933388295e273592cdc545eec69d5))
+- Dependency updates
+  - `git2` upgraded to version 0.22
+
 ## 6.7.0
 
 - FEATURE: Enable `default_field_values` in Cargo configuration files when upgrading across nightly-2026-10-22 ([02aa08a](https://github.com/trailofbits/dylint/commit/02aa08afb6633a0e5110559eb59c5227b6c7a84c))
