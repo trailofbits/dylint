@@ -22,6 +22,10 @@ enum CargoSubcommand {
 
 DYLINT_CLIPPY_REPO (default: none) is a path to a Dylint-exclusive clone of the Clippy repository.
 
+DYLINT_CLIPPY_REPO_PINNED (default: disabled) tells the driver build script to read
+clippy_utils/src/sym.rs directly from DYLINT_CLIPPY_REPO. The sym.rs file must be compatible with
+the toolchain used to build the driver.
+
 DYLINT_DRIVER_PATH (deprecated, default: none) is the directory where Dylint stores rustc
 drivers. Prefer DYLINT_HOME, which stores drivers in $DYLINT_HOME/drivers.
 
