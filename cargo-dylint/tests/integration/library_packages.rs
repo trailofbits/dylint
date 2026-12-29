@@ -351,6 +351,11 @@ crate-type = ["cdylib"]
         )
         .unwrap();
         write(package_root.join("lib.rs"), "").unwrap();
+        cargo::generate_lockfile(name)
+            .build()
+            .current_dir(&package_root)
+            .success()
+            .unwrap();
     }
     commit_all(&repository);
     let url = url::Url::from_directory_path(&repository_dir).unwrap();
@@ -360,13 +365,20 @@ crate-type = ["cdylib"]
     let path =
         |root: &Path, name: &str| library_path(&libraries_dir, root.join(name), Some(url.as_str()));
     let first = path(repository_dir.path(), "first");
+    let second = path(repository_dir.path(), "second");
 
     // Identical packages in different subdirectories of a Git repository should have distinct
     // library paths.
-    assert_ne!(first, path(repository_dir.path(), "second"));
+    assert_ne!(first, second);
 
     // The same package should have the same library path across checkouts of the same revision.
     assert_eq!(first, path(checkout.path(), "first"));
+
+    // Changing one package should leave the other package's library path unchanged.
+    write(repository_dir.path().join("second/lib.rs"), "pub fn f() {}").unwrap();
+    commit_all(&repository);
+    assert_eq!(first, path(repository_dir.path(), "first"));
+    assert_ne!(second, path(repository_dir.path(), "second"));
 }
 
 fn commit_all(repository: &git2::Repository) -> git2::Oid {
