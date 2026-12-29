@@ -71,6 +71,11 @@ pub fn fix(description: &str) -> Builder {
 }
 
 #[must_use]
+pub fn generate_lockfile(description: &str) -> Builder {
+    Builder::new("generate-lockfile", "Generating lockfile for", description)
+}
+
+#[must_use]
 pub fn init(description: &str) -> Builder {
     Builder::new("init", "Initializing", description)
 }
