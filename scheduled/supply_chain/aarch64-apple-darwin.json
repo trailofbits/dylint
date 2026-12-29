@@ -8,6 +8,14 @@
         "name": null
       }
     ],
+    "adler32furious": [
+      {
+        "id": 1546,
+        "kind": "user",
+        "login": "srijs",
+        "name": "Sam Reis"
+      }
+    ],
     "aho-corasick": [
       {
         "id": 189,
@@ -1656,6 +1664,14 @@
         "kind": "user",
         "login": "mcountryman",
         "name": "Marvin Countryman"
+      }
+    ],
+    "sirocco": [
+      {
+        "id": 1546,
+        "kind": "user",
+        "login": "srijs",
+        "name": "Sam Reis"
       }
     ],
     "smallvec": [
