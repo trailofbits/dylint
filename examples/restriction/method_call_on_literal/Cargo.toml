@@ -1,6 +1,6 @@
 [package]
 name = "method_call_on_literal"
-version = "6.7.0"
+version = "6.8.0"
 authors = ["Samuel E. Moelius III <sam@moeli.us>"]
 description = "A lint to check for method calls on literals"
 edition = "2024"
