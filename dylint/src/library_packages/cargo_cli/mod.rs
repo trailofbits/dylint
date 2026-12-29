@@ -107,8 +107,8 @@ pub fn pkg_dir(
         let relative_path = relative_path.to_path_buf();
         let head = repository.head()?;
         let commit = head.peel_to_commit()?;
-        let revision = commit.id().to_string();
-        (Some(url), Some(revision), relative_path)
+        let revision = package_revision(commit, &relative_path)?;
+        (Some(url), Some(revision.to_string()), relative_path)
     } else {
         (None, None, root)
     };
@@ -122,6 +122,34 @@ pub fn pkg_dir(
         path,
     ));
     Ok(format!("{name}-{hash}"))
+}
+
+fn package_revision(mut commit: git2::Commit<'_>, path: &Path) -> Result<git2::Oid> {
+    if path.as_os_str().is_empty() {
+        return Ok(commit.id());
+    }
+
+    // Follow unchanged subtrees, as in `git log -1 -- <path>`. At a merge, any parent with the same
+    // subtree can supply the package's history.
+    let tree = commit.tree()?;
+    let entry = tree.get_path(path)?;
+    let subtree = entry.id();
+    'history: loop {
+        for index in 0..commit.parent_count() {
+            let parent = commit.parent(index)?;
+            let parent_tree = parent.tree()?;
+            match parent_tree.get_path(path) {
+                Ok(entry) if entry.id() == subtree => {
+                    commit = parent;
+                    continue 'history;
+                }
+                Ok(_) => (),
+                Err(error) if error.code() == git2::ErrorCode::NotFound => (),
+                Err(error) => return Err(error.into()),
+            }
+        }
+        return Ok(commit.id());
+    }
 }
 
 pub fn dependency_source_id_and_root(
