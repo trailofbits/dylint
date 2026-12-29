@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, anyhow, bail};
 use dylint_internal::{
-    clippy_utils::{Rev, Revs, clippy_repository},
+    clippy_utils::{Rev, Revs, clippy_repository, clippy_repository_path},
     env,
     rustup::{parse_channel_as_nightly, parse_toolchain},
 };
@@ -28,8 +28,12 @@ pub fn build() -> Result<()> {
             .with_context(|| format!("`write` failed for `{}`", path_buf.display()))?;
         return Ok(());
     };
-    let rev = rev_from_channel(&channel)?;
-    let sym_rs = clippy_utils_sym_rs(rev.oid)?;
+    let channel = if env::enabled(env::DYLINT_CLIPPY_REPO_PINNED) {
+        None
+    } else {
+        Some(channel.as_str())
+    };
+    let sym_rs = clippy_utils_sym_rs(channel)?;
     let quoted_symbols = quoted_symbols(&sym_rs)?;
     let mut file = OpenOptions::new()
         .create(true)
@@ -67,6 +71,26 @@ fn clippy_utils_has_extra_symbols(rustup_toolchain: &str) -> Result<Option<Strin
     Ok(Some(channel))
 }
 
+fn clippy_utils_sym_rs(channel: Option<&str>) -> Result<String> {
+    let workdir = if let Some(channel) = channel {
+        let rev = rev_from_channel(channel)?;
+        checkout_clippy_revision(rev.oid)?
+    } else {
+        let Some(path) = clippy_repository_path()? else {
+            bail!(
+                "{} requires {} to be set",
+                env::DYLINT_CLIPPY_REPO_PINNED,
+                env::DYLINT_CLIPPY_REPO
+            );
+        };
+        path
+    };
+
+    let sym_path = workdir.join("clippy_utils/src/sym.rs");
+    read_to_string(&sym_path)
+        .with_context(|| format!("`read_to_string` failed for `{}`", sym_path.display()))
+}
+
 fn rev_from_channel(channel: &str) -> Result<Rev> {
     let revs = Revs::new(false)?;
     let mut iter = revs.channel_iter()?;
@@ -78,7 +102,7 @@ fn rev_from_channel(channel: &str) -> Result<Rev> {
     }
 }
 
-fn clippy_utils_sym_rs(rev: Oid) -> Result<String> {
+fn checkout_clippy_revision(rev: Oid) -> Result<PathBuf> {
     let repository = clippy_repository(false)?;
     let Some(workdir) = repository.workdir() else {
         bail!("Repository has no working directory");
@@ -93,9 +117,7 @@ fn clippy_utils_sym_rs(rev: Oid) -> Result<String> {
         .with_context(|| format!("command failed: {command:?}"))?;
     assert!(status.success());
 
-    let sym_path = workdir.join("clippy_utils/src/sym.rs");
-    read_to_string(&sym_path)
-        .with_context(|| format!("`read_to_string` failed for `{}`", sym_path.display()))
+    Ok(workdir.to_path_buf())
 }
 
 fn quoted_symbols(sym_rs: &str) -> Result<Vec<String>> {

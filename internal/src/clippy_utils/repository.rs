@@ -18,18 +18,7 @@ pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
 
         let tempdir = tempdir().with_context(|| "`tempdir` failed")?;
 
-        let repository = if let Some(path) = var_os(env::DYLINT_CLIPPY_REPO) {
-            ensure!(
-                !path.is_empty(),
-                "{} must not be empty",
-                env::DYLINT_CLIPPY_REPO
-            );
-            let path = home::expand_leading_tilde(&PathBuf::from(path))?;
-            ensure!(
-                path.is_absolute(),
-                "DYLINT_CLIPPY_REPO contains `{}`, which is not absolute",
-                path.display()
-            );
+        let repository = if let Some(path) = clippy_repository_path()? {
             // EricLiu2000: Revision searches change HEAD and the worktree. Keep the supplied
             // repository unchanged, and clone only from its local object database.
             let source = Repository::open(&path).with_context(|| {
@@ -60,6 +49,25 @@ pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
 
         Ok(repository)
     })
+}
+
+/// Returns the configured Clippy source path without opening it as a Git repository.
+pub fn clippy_repository_path() -> Result<Option<PathBuf>> {
+    let Some(path) = var_os(env::DYLINT_CLIPPY_REPO) else {
+        return Ok(None);
+    };
+    ensure!(
+        !path.is_empty(),
+        "{} must not be empty",
+        env::DYLINT_CLIPPY_REPO
+    );
+    let path = home::expand_leading_tilde(&PathBuf::from(path))?;
+    ensure!(
+        path.is_absolute(),
+        "DYLINT_CLIPPY_REPO contains `{}`, which is not absolute",
+        path.display()
+    );
+    Ok(Some(path))
 }
 
 #[cfg(test)]

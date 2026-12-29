@@ -1,10 +1,34 @@
 use super::*;
-use dylint_internal::CommandExt;
+use dylint_internal::{
+    CommandExt,
+    rustup::{SanitizeEnvironment, active_toolchain},
+};
 use rustc_version::{Channel, version_meta};
 
 #[test]
 fn channel_is_nightly() {
     assert!(matches!(version_meta().unwrap().channel, Channel::Nightly));
+}
+
+#[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
+#[test]
+fn pinned_clippy_source() {
+    let tree = Path::new(concat!(env!("OUT_DIR"), "/pinned_clippy_source"));
+    let src = tree.join("clippy_utils/src");
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::write(src.join("sym.rs"), "generate! { pinned_test_symbol, }").unwrap();
+
+    // The driver only generates extra symbols for dated nightlies.
+    let toolchain = active_toolchain(Path::new("../examples/general")).unwrap();
+    std::process::Command::new("cargo")
+        .sanitize_environment()
+        .env(env::CARGO_TARGET_DIR, tree.join("target"))
+        .env(env::RUSTUP_TOOLCHAIN, toolchain)
+        .env(env::DYLINT_CLIPPY_REPO_PINNED, "1")
+        .env(env::DYLINT_CLIPPY_REPO, tree)
+        .args(["check", "--lib", "--locked"])
+        .logged_output(true)
+        .unwrap();
 }
 
 #[test]

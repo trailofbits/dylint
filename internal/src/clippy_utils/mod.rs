@@ -7,7 +7,7 @@ use std::{
 use toml_edit::{DocumentMut, Item, Value};
 
 mod repository;
-pub use repository::clippy_repository;
+pub use repository::{clippy_repository, clippy_repository_path};
 
 mod revs_no_preinstall;
 pub use revs_no_preinstall::{Rev, Revs};
