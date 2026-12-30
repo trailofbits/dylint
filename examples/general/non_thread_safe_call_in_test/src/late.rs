@@ -57,7 +57,7 @@ declare_lint! {
     ///   https://doc.rust-lang.org/book/ch11-02-running-tests.html#running-tests-in-parallel-or-consecutively
     pub NON_THREAD_SAFE_CALL_IN_TEST,
     Warn,
-    "non-thread-safe function calls in tests"
+    "non-thread-safe function calls in tests",
 }
 
 #[derive(Default)]
