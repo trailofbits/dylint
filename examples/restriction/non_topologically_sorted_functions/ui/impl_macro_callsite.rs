@@ -15,3 +15,6 @@ fn advance_chars() {}
 struct Calculator;
 
 define_caller!();
+
+//@check-pass
+//@compile-flags: -Aunused

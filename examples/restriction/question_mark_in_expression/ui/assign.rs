@@ -10,3 +10,6 @@ fn main() -> Result<(), ()> {
 fn foo() -> Result<u32, ()> {
     Ok(1)
 }
+
+//@check-pass
+//@compile-flags: -Aunused

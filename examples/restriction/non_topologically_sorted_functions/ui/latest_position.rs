@@ -9,3 +9,6 @@ fn earlier_predecessor() {
 fn latest_predecessor() {
     misplaced();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

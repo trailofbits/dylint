@@ -25,3 +25,6 @@ mod negative_tests {
             .join(LIB_NAME);
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

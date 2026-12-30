@@ -6,3 +6,6 @@ fn main() {
     // The actual test is in build.rs, which references an absolute path
     // that would normally trigger the lint, but should be allowed in build scripts
 }
+
+//@check-pass
+//@compile-flags: -Aunused

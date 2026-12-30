@@ -338,3 +338,6 @@ fn angle_brackets_and_substs() {
     let dyn_opt: Option<&dyn TestTrait> = Some(&test_struct);
     dyn_opt.map(|d| d.method_on_dyn());
 }
+
+//@check-pass
+//@compile-flags: -Aunused

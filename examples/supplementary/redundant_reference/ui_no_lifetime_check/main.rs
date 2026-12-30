@@ -29,3 +29,6 @@ mod multiple_lifetime_uses {
         }
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

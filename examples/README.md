@@ -5,8 +5,8 @@ The example libraries are separated into the following three categories:
 - [general] - significant concerns; may produce false positives
 - [supplementary] - lesser concerns, but with a low false positive rate
 - [restriction] - lesser or stylistic concerns; may produce false positives (similar to
-  [Clippy]'s "restriction" category)
-- [experimental] - not ready for primetime yet (similar to [Clippy]'s "nursery" category)
+  [Clippy][clippy]'s "restriction" category)
+- [experimental] - not ready for primetime yet (similar to [Clippy][clippy]'s "nursery" category)
 - [testing] - used only for testing purposes
 
 <!-- lint descriptions start -->

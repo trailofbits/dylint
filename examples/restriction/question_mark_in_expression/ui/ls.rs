@@ -14,3 +14,6 @@ fn ls() -> Result<(), std::io::Error> {
 fn pwd() -> Result<std::path::PathBuf, std::env::VarError> {
     Ok(std::path::PathBuf::from(&std::env::var("PWD")?))
 }
+
+//@check-pass
+//@compile-flags: -Aunused

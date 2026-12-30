@@ -474,3 +474,6 @@ mod issue_10021 {
         Ok(())
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

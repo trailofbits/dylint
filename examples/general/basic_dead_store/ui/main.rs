@@ -65,3 +65,6 @@ fn f(mut arr: [u64; 4]) {
 }
 
 fn main() {}
+
+//@check-pass
+//@compile-flags: -Aunused

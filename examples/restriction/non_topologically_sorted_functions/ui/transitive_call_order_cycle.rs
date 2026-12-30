@@ -25,3 +25,6 @@ fn third() {
 }
 
 fn fourth() {}
+
+//@check-pass
+//@compile-flags: -Aunused

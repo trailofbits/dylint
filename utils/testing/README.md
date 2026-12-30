@@ -4,8 +4,8 @@
 
 <!-- cargo-rdme start -->
 
-This crate provides convenient access to the [`compiletest_rs`] package for testing [Dylint]
-libraries.
+This crate provides convenient access to the [`ui_test`][`oli-obk/ui_test`] package for testing
+[Dylint] libraries.
 
 **Note: If your test has dependencies, you must use `ui_test_example` or `ui_test_examples`.**
 See the [`question_mark_in_expression`] example in this repository.
@@ -20,8 +20,8 @@ For most situations, you can add the following to your library's `lib.rs` file:
 
 ```rust
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_CRATE_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_CRATE_NAME"), "ui")
 }
 ```
 
@@ -51,56 +51,18 @@ A `Test` instance has the following methods:
 ## Updating `.stderr` files
 
 If the standard error that results from running your `.rs` file differs from the contents of
-your `.stderr` file, `compiletest_rs` will produce a report like the following:
+your `.stderr` file, [`ui_test`][`oli-obk/ui_test`] will fail.
 
-```text
-diff of stderr:
+You can update `.stderr` files automatically by running tests with `BLESS=1`:
 
- error: calling `std::env::set_var` in a test could affect the outcome of other tests
-   --> $DIR/main.rs:8:5
-    |
- LL |     std::env::set_var("KEY", "VALUE");
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    |
-    = note: `-D non-thread-safe-call-in-test` implied by `-D warnings`
-
--error: aborting due to previous error
-+error: calling `std::env::set_var` in a test could affect the outcome of other tests
-+  --> $DIR/main.rs:23:9
-+   |
-+LL |         std::env::set_var("KEY", "VALUE");
-+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-+
-+error: aborting due to 2 previous errors
-
-
-
-The actual stderr differed from the expected stderr.
-Actual stderr saved to ...
+```sh
+BLESS=1 cargo test
 ```
 
-The meaning of each line is as follows:
-
-- A line beginning with a plus (`+`) is in the actual standard error, but not in your `.stderr`
-  file.
-- A line beginning with a minus (`-`) is in your `.stderr` file, but not in the actual standard
-  error.
-- A line beginning with a space (` `) is in both the actual standard error and your `.stderr`
-  file, and is provided for context.
-- All other lines (e.g., `diff of stderr:`) contain `compiletest_rs` messages.
-
-**Note:** In the actual standard error, a blank line usually follows the
-`error: aborting due to N previous errors` line. So a correct `.stderr` file will typically
-contain one blank line at the end.
-
-In general, it is not too hard to update a `.stderr` file by hand. However, the `compiletest_rs`
-report should contain a line of the form `Actual stderr saved to PATH`. Copying `PATH` to your
-`.stderr` file should update it completely.
-
-Additional documentation on `compiletest_rs` can be found in [its repository].
+Additional documentation on [`ui_test`][`oli-obk/ui_test`] can be found in [its repository].
 
 [Dylint]: https://github.com/trailofbits/dylint/tree/main
-[`compiletest_rs`]: https://github.com/Manishearth/compiletest-rs
+[`oli-obk/ui_test`]: https://github.com/oli-obk/ui_test
 [`non_thread_safe_call_in_test`]: https://github.com/trailofbits/dylint/tree/main/examples/general/non_thread_safe_call_in_test/src/lib.rs
 [`question_mark_in_expression`]: https://github.com/trailofbits/dylint/tree/main/examples/restriction/question_mark_in_expression/Cargo.toml
 [`ui::Test::example`]: https://docs.rs/dylint_testing/latest/dylint_testing/ui/struct.Test.html#method.example
@@ -113,6 +75,6 @@ Additional documentation on `compiletest_rs` can be found in [its repository].
 [configurable libraries]: https://github.com/trailofbits/dylint/tree/main#configurable-libraries
 [docs.rs documentation]: https://docs.rs/dylint_testing/latest/dylint_testing/
 [examples]: https://github.com/trailofbits/dylint/tree/main/examples
-[its repository]: https://github.com/Manishearth/compiletest-rs
+[its repository]: https://github.com/oli-obk/ui_test
 
 <!-- cargo-rdme end -->

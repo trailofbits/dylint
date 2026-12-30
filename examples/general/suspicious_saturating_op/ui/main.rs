@@ -5,3 +5,6 @@ fn main() {
     x = x.saturating_add(y).saturating_sub(z);
     println!("{}", x);
 }
+
+//@check-pass
+//@compile-flags: -Aunused

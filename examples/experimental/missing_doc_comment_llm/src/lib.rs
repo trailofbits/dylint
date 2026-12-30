@@ -400,7 +400,7 @@ mod tests {
     const MISSING_DOC_COMMENT_LLM_TESTING: &str = "MISSING_DOC_COMMENT_LLM_TESTING";
 
     #[test]
-    fn ui() {
+    fn ui() -> dylint_testing::Result<()> {
         unsafe {
             set_var(MISSING_DOC_COMMENT_LLM_TESTING, "1");
         }
@@ -420,6 +420,6 @@ presence_penalty = 0.0
 
         dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui")
             .dylint_toml(toml)
-            .run();
+            .run()
     }
 }

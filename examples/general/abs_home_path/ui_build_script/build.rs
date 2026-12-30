@@ -9,3 +9,6 @@ fn main() {
         manifest_dir.display()
     );
 }
+
+//@check-pass
+//@compile-flags: -Aunused

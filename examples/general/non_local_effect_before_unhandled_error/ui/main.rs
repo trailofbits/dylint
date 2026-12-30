@@ -182,3 +182,6 @@ pub mod transitive {
 fn caller_ignore_let_underscore_in_test() {
     let _ = non_local_effect_deref_assign(&mut false);
 }
+
+//@check-pass
+//@compile-flags: -Aunused

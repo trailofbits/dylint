@@ -60,3 +60,6 @@ bitflags::bitflags! {
 struct StructWithFlags {
     flags: Flags,
 }
+
+//@check-pass
+//@compile-flags: -Aunused

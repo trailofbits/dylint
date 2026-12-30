@@ -321,6 +321,6 @@ fn is_path_buf_from(
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_examples(env!("CARGO_PKG_NAME"));
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_examples(env!("CARGO_PKG_NAME"))
 }

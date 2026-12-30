@@ -13,3 +13,6 @@ fn qux() {
 fn bar() {}
 
 fn baz() {}
+
+//@check-pass
+//@compile-flags: -Aunused

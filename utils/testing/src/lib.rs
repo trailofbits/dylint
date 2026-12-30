@@ -1,5 +1,5 @@
-//! This crate provides convenient access to the [`compiletest_rs`] package for testing [Dylint]
-//! libraries.
+//! This crate provides convenient access to the [`ui_test`][`oli-obk/ui_test`] package for testing
+//! [Dylint] libraries.
 //!
 //! **Note: If your test has dependencies, you must use `ui_test_example` or `ui_test_examples`.**
 //! See the [`question_mark_in_expression`] example in this repository.
@@ -14,8 +14,8 @@
 //!
 //! ```rust,ignore
 //! #[test]
-//! fn ui() {
-//!     dylint_testing::ui_test(env!("CARGO_CRATE_NAME"), "ui");
+//! fn ui() -> dylint_testing::Result<()> {
+//!     dylint_testing::ui_test(env!("CARGO_CRATE_NAME"), "ui")
 //! }
 //! ```
 //!
@@ -45,56 +45,18 @@
 //! # Updating `.stderr` files
 //!
 //! If the standard error that results from running your `.rs` file differs from the contents of
-//! your `.stderr` file, `compiletest_rs` will produce a report like the following:
+//! your `.stderr` file, [`ui_test`][`oli-obk/ui_test`] will fail.
 //!
-//! ```text
-//! diff of stderr:
+//! You can update `.stderr` files automatically by running tests with `BLESS=1`:
 //!
-//!  error: calling `std::env::set_var` in a test could affect the outcome of other tests
-//!    --> $DIR/main.rs:8:5
-//!     |
-//!  LL |     std::env::set_var("KEY", "VALUE");
-//!     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-//!     |
-//!     = note: `-D non-thread-safe-call-in-test` implied by `-D warnings`
-//!
-//! -error: aborting due to previous error
-//! +error: calling `std::env::set_var` in a test could affect the outcome of other tests
-//! +  --> $DIR/main.rs:23:9
-//! +   |
-//! +LL |         std::env::set_var("KEY", "VALUE");
-//! +   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-//! +
-//! +error: aborting due to 2 previous errors
-//!
-//!
-//!
-//! The actual stderr differed from the expected stderr.
-//! Actual stderr saved to ...
+//! ```sh
+//! BLESS=1 cargo test
 //! ```
 //!
-//! The meaning of each line is as follows:
-//!
-//! - A line beginning with a plus (`+`) is in the actual standard error, but not in your `.stderr`
-//!   file.
-//! - A line beginning with a minus (`-`) is in your `.stderr` file, but not in the actual standard
-//!   error.
-//! - A line beginning with a space (` `) is in both the actual standard error and your `.stderr`
-//!   file, and is provided for context.
-//! - All other lines (e.g., `diff of stderr:`) contain `compiletest_rs` messages.
-//!
-//! **Note:** In the actual standard error, a blank line usually follows the
-//! `error: aborting due to N previous errors` line. So a correct `.stderr` file will typically
-//! contain one blank line at the end.
-//!
-//! In general, it is not too hard to update a `.stderr` file by hand. However, the `compiletest_rs`
-//! report should contain a line of the form `Actual stderr saved to PATH`. Copying `PATH` to your
-//! `.stderr` file should update it completely.
-//!
-//! Additional documentation on `compiletest_rs` can be found in [its repository].
+//! Additional documentation on [`ui_test`][`oli-obk/ui_test`] can be found in [its repository].
 //!
 //! [Dylint]: https://github.com/trailofbits/dylint/tree/main
-//! [`compiletest_rs`]: https://github.com/Manishearth/compiletest-rs
+//! [`oli-obk/ui_test`]: https://github.com/oli-obk/ui_test
 //! [`non_thread_safe_call_in_test`]:
 //!   https://github.com/trailofbits/dylint/tree/main/examples/general/non_thread_safe_call_in_test/src/lib.rs
 //! [`question_mark_in_expression`]:
@@ -114,21 +76,30 @@
 //! [configurable libraries]: https://github.com/trailofbits/dylint/tree/main#configurable-libraries
 //! [docs.rs documentation]: https://docs.rs/dylint_testing/latest/dylint_testing/
 //! [examples]: https://github.com/trailofbits/dylint/tree/main/examples
-//! [its repository]: https://github.com/Manishearth/compiletest-rs
+//! [its repository]: https://github.com/oli-obk/ui_test
 
-use anyhow::{Context, Result, anyhow, ensure};
+pub use ui_test::Result;
+use ui_test::{
+    Config, Match, bless_output_files,
+    color_eyre::eyre::{Context, ensure, eyre},
+    error_on_output_conflict, run_tests,
+};
+
 use cargo_metadata::{Metadata, Package, Target, TargetKind};
-use compiletest_rs as compiletest;
-use dylint_internal::{CommandExt, cargo, env, link::dylint_libs, rustup::is_rustc};
+use dylint_internal::{
+    CommandExt, cargo,
+    env::{self},
+    link::dylint_libs,
+    rustup::is_rustc,
+};
 use once_cell::sync::OnceCell;
 use regex::Regex;
 use std::{
-    env::{remove_var, set_var, var_os},
-    ffi::{OsStr, OsString},
-    fs::copy,
+    env::set_var,
+    ffi::OsString,
     io::BufRead,
     path::{Path, PathBuf},
-    sync::{LazyLock, Mutex, MutexGuard, PoisonError},
+    sync::LazyLock,
 };
 
 pub mod ui;
@@ -143,23 +114,36 @@ static LINKING_FLAGS: OnceCell<Vec<String>> = OnceCell::new();
 /// - `src_base` is a directory containing:
 ///   - source files on which to test the library (`.rs` files), and
 ///   - the output those files should produce (`.stderr` files).
-pub fn ui_test(name: &str, src_base: impl AsRef<Path>) {
-    ui::Test::src_base(name, src_base).run();
+pub fn ui_test(name: &str, src_base: impl AsRef<Path>) -> Result<()> {
+    ui::Test::src_base(name, src_base).run()
 }
 
 /// Test a library on one example target.
 ///
 /// - `name` is the name of a Dylint library to be tested.
 /// - `example` is an example target on which to test the library.
-pub fn ui_test_example(name: &str, example: &str) {
-    ui::Test::example(name, example).run();
+pub fn ui_test_example(name: &str, example: &str) -> Result<()> {
+    ui::Test::example(name, example).run()
 }
 
 /// Test a library on all example targets.
 ///
 /// - `name` is the name of a Dylint library to be tested.
-pub fn ui_test_examples(name: &str) {
-    ui::Test::examples(name).run();
+pub fn ui_test_examples(name: &str) -> Result<()> {
+    ui::Test::examples(name).run()
+}
+
+trait IntoEyre<T> {
+    fn into_eyre(self) -> Result<T>;
+}
+
+impl<T, E> IntoEyre<T> for Result<T, E>
+where
+    E: Into<Box<dyn std::error::Error + Send + Sync + 'static>>,
+{
+    fn into_eyre(self) -> Result<T> {
+        self.map_err(|err| eyre!(err.into()))
+    }
 }
 
 fn initialize(name: &str) -> &Result<PathBuf> {
@@ -171,13 +155,13 @@ fn initialize(name: &str) -> &Result<PathBuf> {
 
         cargo::build(&format!("library `{name}`"))
             .build()
-            .success()?;
+            .success()
+            .into_eyre()?;
 
-        let dylint_libs = dylint_libs(name, env!("RUSTUP_TOOLCHAIN"))?;
-        let driver = dylint::driver_builder::get(
-            &dylint::opts::Dylint::default(),
-            env!("RUSTUP_TOOLCHAIN"),
-        )?;
+        let dylint_libs = dylint_libs(name, env!("RUSTUP_TOOLCHAIN")).into_eyre()?;
+        let driver =
+            dylint::driver_builder::get(&dylint::opts::Dylint::default(), env!("RUSTUP_TOOLCHAIN"))
+                .into_eyre()?;
 
         unsafe {
             set_var(env::CLIPPY_DISABLE_DOCS_LINKS, "true");
@@ -194,7 +178,7 @@ fn example_target(package: &Package, example: &str) -> Result<Target> {
         .iter()
         .find(|target| target.kind == [TargetKind::Example] && target.name == example)
         .cloned()
-        .ok_or_else(|| anyhow!("Could not find example `{example}`"))
+        .ok_or_else(|| eyre!("Could not find example `{example}`"))
 }
 
 #[allow(clippy::unnecessary_wraps)]
@@ -215,32 +199,11 @@ fn run_example_test(
     config: &ui::Config,
 ) -> Result<()> {
     let linking_flags = linking_flags(metadata, package, target)?;
-    let file_name = target
-        .src_path
-        .file_name()
-        .ok_or_else(|| anyhow!("Could not get file name"))?;
-
-    let tempdir = tempfile::tempdir().with_context(|| "`tempdir` failed")?;
-    let src_base = tempdir.path();
-    let to = src_base.join(file_name);
-
-    copy(&target.src_path, &to).with_context(|| {
-        format!(
-            "Could not copy `{}` to `{}`",
-            target.src_path,
-            to.to_string_lossy()
-        )
-    })?;
-    for extension in ["fixed", "stderr", "stdout"] {
-        let _ = copy_with_extension(&target.src_path, &to, extension);
-    }
 
     let mut config = config.clone();
     config.rustc_flags.extend(linking_flags.iter().cloned());
 
-    run_tests(driver, src_base, &config);
-
-    Ok(())
+    run_tests_(driver, target.src_path.as_std_path(), &config)
 }
 
 fn linking_flags(
@@ -256,9 +219,7 @@ fn linking_flags(
 
             let mut iter = rustc_flags.into_iter();
             while let Some(flag) = iter.next() {
-                if flag.starts_with("--edition=") {
-                    linking_flags.push(flag);
-                } else if flag == "--extern" || flag == "-L" {
+                if flag == "--extern" || flag == "-L" {
                     let arg = next(&flag, &mut iter)?;
                     linking_flags.extend([flag, arg.trim_matches('\'').to_owned()]);
                 }
@@ -317,7 +278,8 @@ fn rustc_flags(_metadata: &Metadata, package: &Package, target: &Target) -> Resu
                 "-C",
                 &rustc_metadata,
             ])
-            .logged_output(true)?
+            .logged_output(true)
+            .into_eyre()?
     };
 
     let matches = output
@@ -326,7 +288,7 @@ fn rustc_flags(_metadata: &Metadata, package: &Package, target: &Target) -> Resu
         .map(|line| {
             let line =
                 line.with_context(|| format!("Could not read from `{}`", package.manifest_path))?;
-            Ok(rustc_flags_from_line(&line, &target.name))
+            Ok(rustc_flags_from_line(&line, &target.name, &rustc_metadata))
         })
         .collect::<Result<Vec<Option<Vec<_>>>>>()?;
 
@@ -338,10 +300,14 @@ fn rustc_flags(_metadata: &Metadata, package: &Package, target: &Target) -> Resu
     );
     matches
         .pop()
-        .ok_or_else(|| anyhow!("Found no `rustc` invocations for `{}`", target.name))
+        .ok_or_else(|| eyre!("Found no `rustc` invocations for `{}`", target.name))
 }
 
-fn rustc_flags_from_line(line: &str, target_name: &str) -> Option<Vec<String>> {
+fn rustc_flags_from_line(
+    line: &str,
+    target_name: &str,
+    rustc_metadata: &str,
+) -> Option<Vec<String>> {
     (*RE).captures(line).and_then(|captures| {
         let args = captures[1]
             .split(' ')
@@ -353,6 +319,9 @@ fn rustc_flags_from_line(line: &str, target_name: &str) -> Option<Vec<String>> {
             && args[i + 1..]
                 .windows(2)
                 .any(|window| window == ["--crate-name", &snake_case(target_name)])
+            && args[i + 1..]
+                .windows(2)
+                .any(|window| window == ["-C", rustc_metadata])
         {
             Some(args)
         } else {
@@ -366,93 +335,75 @@ where
     I: Iterator<Item = T>,
 {
     iter.next()
-        .ok_or_else(|| anyhow!("Missing argument for `{flag}`"))
+        .ok_or_else(|| eyre!("Missing argument for `{flag}`"))
 }
 
-fn copy_with_extension<P: AsRef<Path>, Q: AsRef<Path>>(
-    from: P,
-    to: Q,
-    extension: &str,
-) -> Result<u64> {
-    let from = from.as_ref().with_extension(extension);
-    let to = to.as_ref().with_extension(extension);
-    copy(from, to).map_err(Into::into)
-}
+fn run_tests_(driver: &Path, src_base: &Path, dylint_config: &ui::Config) -> Result<()> {
+    const BLESS: &str = "BLESS";
 
-static MUTEX: Mutex<()> = Mutex::new(());
+    let src_base = src_base
+        .canonicalize()
+        .with_context(|| format!("Path not found: `{}`", src_base.display()))?;
 
-fn run_tests(driver: &Path, src_base: &Path, config: &ui::Config) {
-    let _lock = lock_mutex();
+    let mut config = Config::rustc(src_base.clone());
 
-    // smoelius: There doesn't seem to be a way to set environment variables using `compiletest`'s
-    // [`Config`](https://docs.rs/compiletest_rs/0.7.1/compiletest_rs/common/struct.Config.html)
-    // struct. For comparison, where Clippy uses `compiletest`, it sets environment variables
-    // directly (see: https://github.com/rust-lang/rust-clippy/blob/master/tests/compile-test.rs).
-    //
-    // Of course, even if `compiletest` had such support, it would need to be incorporated into
-    // `dylint_testing`.
+    config.program.program = driver.to_path_buf();
 
-    let _var = config
-        .dylint_toml
-        .as_ref()
-        .map(|value| VarGuard::set(env::DYLINT_TOML, value));
+    if let Some(value) = &dylint_config.dylint_toml {
+        config
+            .program
+            .envs
+            .push((env::DYLINT_TOML.into(), Some(value.into())));
+    }
 
-    let config = compiletest::Config {
-        mode: compiletest::common::Mode::Ui,
-        rustc_path: driver.to_path_buf(),
-        src_base: src_base.to_path_buf(),
-        target_rustcflags: Some(
-            config.rustc_flags.clone().join(" ")
-                + " --emit=metadata"
-                + if cfg!(feature = "deny_warnings") {
-                    " -Dwarnings"
-                } else {
-                    ""
-                }
-                + " -Zui-testing",
-        ),
-        ..compiletest::Config::default()
+    config
+        .program
+        .args
+        .extend(dylint_config.rustc_flags.iter().map(OsString::from));
+    config.program.args.push(<&str>::into("--emit=metadata"));
+    if cfg!(feature = "deny_warnings") {
+        config.program.args.push(<&str>::into("-Dwarnings"));
+    }
+    config.program.args.push(<&str>::into("-Zui-testing"));
+
+    config.output_conflict_handling = if env::var(BLESS).is_ok_and(|v| {
+        matches!(
+            v.trim().to_ascii_lowercase().as_str(),
+            "1" | "true" | "yes" | "y" | "on"
+        )
+    }) {
+        bless_output_files
+    } else {
+        error_on_output_conflict
+    };
+    config.bless_command = Some(format!("{BLESS}=1 cargo test"));
+
+    {
+        let path_buf = if src_base.is_file() {
+            src_base.parent().unwrap()
+        } else {
+            &src_base
+        }
+        .join("");
+
+        let filters = vec![
+            (Match::Exact(vec![b'\r']), <[u8]>::to_vec(b"")),
+            (
+                Match::Exact(path_buf.display().to_string().into_bytes()),
+                <[u8]>::to_vec(b"$DIR/"),
+            ),
+            (Match::PathBackslash, <[u8]>::to_vec(b"/")),
+        ];
+
+        config
+            .comment_defaults
+            .base()
+            .normalize_stdout
+            .clone_from(&filters);
+        config.comment_defaults.base().normalize_stderr = filters;
     };
 
-    compiletest::run_tests(&config);
-}
-
-// zerone0x: `compiletest` reports a failing test by panicking, which poisons `MUTEX` while it is
-// held. The mutex holds no data and only serializes runs, so recover from the poison rather than
-// failing every later test in the same process with a `PoisonError`.
-fn lock_mutex() -> MutexGuard<'static, ()> {
-    MUTEX.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-// smoelius: `VarGuard` was copied from:
-// https://github.com/rust-lang/rust-clippy/blob/9cc8da222b3893bc13bc13c8827e93f8ea246854/tests/compile-test.rs
-// smoelius: Clippy dropped `VarGuard` when it switched to `ui_test`:
-// https://github.com/rust-lang/rust-clippy/commit/77d10ac63dae6ef0a691d9acd63d65de9b9bf88e
-
-/// Restores an env var on drop
-#[must_use]
-struct VarGuard {
-    key: &'static str,
-    value: Option<OsString>,
-}
-
-impl VarGuard {
-    fn set(key: &'static str, val: impl AsRef<OsStr>) -> Self {
-        let value = var_os(key);
-        unsafe {
-            set_var(key, val);
-        }
-        Self { key, value }
-    }
-}
-
-impl Drop for VarGuard {
-    fn drop(&mut self) {
-        match self.value.as_deref() {
-            None => unsafe { remove_var(self.key) },
-            Some(value) => unsafe { set_var(self.key, value) },
-        }
-    }
+    run_tests(config)
 }
 
 fn snake_case(name: &str) -> String {
@@ -468,35 +419,43 @@ mod tests {
     #[test]
     fn no_wrappers() {
         const LINE: &str = "\
-     Running `/path/to/rustc --crate-name ui --edition=2024 ui/main.rs ...`";
+     Running `/path/to/rustc --crate-name ui -C metadata_42 --edition=2024 ui/main.rs ...`";
         assert_eq!(
             [
                 "/path/to/rustc",
                 "--crate-name",
                 "ui",
+                "-C",
+                "metadata_42",
                 "--edition=2024",
                 "ui/main.rs",
                 "...",
             ],
-            rustc_flags_from_line(LINE, "ui").unwrap().as_slice()
+            rustc_flags_from_line(LINE, "ui", "metadata_42")
+                .unwrap()
+                .as_slice()
         );
     }
 
     #[test]
     fn rustc_flags_with_wrapper() {
         const LINE: &str = "\
-     Running `/tmp/wrapper.sh /path/to/rustc --crate-name ui --edition=2024 ui/main.rs ...`";
+     Running `/tmp/wrapper.sh /path/to/rustc --crate-name ui -C metadata_42 --edition=2024 ui/main.rs ...`";
         assert_eq!(
             [
                 "/tmp/wrapper.sh",
                 "/path/to/rustc",
                 "--crate-name",
                 "ui",
+                "-C",
+                "metadata_42",
                 "--edition=2024",
                 "ui/main.rs",
                 "...",
             ],
-            rustc_flags_from_line(LINE, "ui").unwrap().as_slice()
+            rustc_flags_from_line(LINE, "ui", "metadata_42")
+                .unwrap()
+                .as_slice()
         );
     }
 
@@ -504,7 +463,7 @@ mod tests {
     fn rustc_flags_with_nested_wrappers() {
         const LINE: &str = "\
      Running `/tmp/wrapper.sh /tmp/workspace-wrapper.sh /path/to/rustc --crate-name ui \
---edition=2024 ui/main.rs ...`";
+-C metadata_42 --edition=2024 ui/main.rs ...`";
         assert_eq!(
             [
                 "/tmp/wrapper.sh",
@@ -512,25 +471,15 @@ mod tests {
                 "/path/to/rustc",
                 "--crate-name",
                 "ui",
+                "-C",
+                "metadata_42",
                 "--edition=2024",
                 "ui/main.rs",
                 "...",
             ],
-            rustc_flags_from_line(LINE, "ui").unwrap().as_slice()
+            rustc_flags_from_line(LINE, "ui", "metadata_42")
+                .unwrap()
+                .as_slice()
         );
-    }
-
-    #[test]
-    fn lock_mutex_after_panic() {
-        std::thread::spawn(|| {
-            let _lock = lock_mutex();
-            panic!("poison `MUTEX`");
-        })
-        .join()
-        .unwrap_err();
-
-        assert!(MUTEX.is_poisoned());
-
-        let _lock = lock_mutex();
     }
 }

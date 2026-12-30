@@ -166,8 +166,6 @@ fn expr_path_is_ident(expr_path: &syn::ExprPath) -> bool {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui")
-        .rustc_flags(["--edition=2024"])
-        .run();
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui").run()
 }

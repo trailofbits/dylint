@@ -148,3 +148,6 @@ mod issue_1093 {
             .collect::<Vec<_>>();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

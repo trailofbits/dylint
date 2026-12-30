@@ -15,3 +15,6 @@ fn main() {
         .join("..")
         .join("target");
 }
+
+//@check-pass
+//@compile-flags: -Aunused

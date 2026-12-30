@@ -107,6 +107,6 @@ fn emit_lint(cx: &LateContext<'_>, expr: &Expr<'_>, path_recv: &Expr<'_>) {
 }
 
 #[test]
-fn ui_test() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui_test");
+fn ui_test() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui_test")
 }

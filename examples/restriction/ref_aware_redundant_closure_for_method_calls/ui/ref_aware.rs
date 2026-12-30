@@ -43,3 +43,6 @@ fn main() {
         .metadata()
         .and_then(|metadata| metadata.modified());
 }
+
+//@check-pass
+//@compile-flags: -Aunused

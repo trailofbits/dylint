@@ -13,3 +13,6 @@ impl Calculator {
 }
 
 fn free_helper() {}
+
+//@check-pass
+//@compile-flags: -Aunused

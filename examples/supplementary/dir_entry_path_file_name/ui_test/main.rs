@@ -88,3 +88,6 @@ fn test_ok_path_used_for_other() {
         let _ = entry.path().parent();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

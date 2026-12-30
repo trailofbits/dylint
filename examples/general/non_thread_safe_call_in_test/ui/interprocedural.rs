@@ -39,3 +39,6 @@ mod tests {
             .unwrap();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

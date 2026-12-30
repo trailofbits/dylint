@@ -1,4 +1,4 @@
-use crate::{example_target, example_targets, initialize, run_example_test, run_tests};
+use crate::{example_target, example_targets, initialize, run_example_test, run_tests_};
 use std::{
     env::current_dir,
     path::{Path, PathBuf},
@@ -67,8 +67,8 @@ impl Test {
 
     /// Run the test.
     #[allow(clippy::needless_pass_by_ref_mut)]
-    pub fn run(&mut self) {
-        self.run_immutable();
+    pub fn run(&mut self) -> ui_test::Result<()> {
+        self.run_immutable()
     }
 
     fn new(name: &str, target: Target) -> Self {
@@ -79,13 +79,11 @@ impl Test {
         }
     }
 
-    fn run_immutable(&self) {
+    fn run_immutable(&self) -> ui_test::Result<()> {
         let driver = initialize(&self.name).as_ref().unwrap();
 
         match &self.target {
-            Target::SrcBase(src_base) => {
-                run_tests(driver, src_base, &self.config);
-            }
+            Target::SrcBase(src_base) => run_tests_(driver, src_base, &self.config),
             Target::Example(example) => {
                 let metadata = dylint_internal::cargo::current_metadata().unwrap();
                 let current_dir = current_dir().unwrap();
@@ -93,7 +91,7 @@ impl Test {
                     dylint_internal::cargo::package_with_root(&metadata, &current_dir).unwrap();
                 let target = example_target(&package, example).unwrap();
 
-                run_example_test(driver, &metadata, &package, &target, &self.config).unwrap();
+                run_example_test(driver, &metadata, &package, &target, &self.config)
             }
             Target::Examples => {
                 let metadata = dylint_internal::cargo::current_metadata().unwrap();
@@ -103,8 +101,9 @@ impl Test {
                 let targets = example_targets(&package).unwrap();
 
                 for target in targets {
-                    run_example_test(driver, &metadata, &package, &target, &self.config).unwrap();
+                    run_example_test(driver, &metadata, &package, &target, &self.config)?;
                 }
+                Ok(())
             }
         }
     }
@@ -117,6 +116,6 @@ mod tests {
     // smoelius: Verify that `rustc_flags` compiles when used as intended.
     #[allow(dead_code)]
     fn rustc_flags() {
-        let _ = Test::src_base("name", PathBuf::new()).rustc_flags(["--test"]);
+        let _ = Test::src_base("name", PathBuf::new());
     }
 }

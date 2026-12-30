@@ -375,15 +375,15 @@ fn count_derefs<'tcx>(cx: &LateContext<'tcx>, mut expr: &Expr<'tcx>) -> (usize, 
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }
 
 #[test]
-fn ui_no_explicit_deref_check() {
+fn ui_no_explicit_deref_check() -> dylint_testing::Result<()> {
     dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui_no_explicit_deref_check")
         .dylint_toml("suboptimal_pattern.explicit_deref_check = false")
-        .run();
+        .run()
 }
 
 #[test]

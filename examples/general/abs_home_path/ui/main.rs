@@ -9,3 +9,6 @@ fn main() {
 fn test() {
     let _ = env!("CARGO");
 }
+
+//@check-pass
+//@compile-flags: -Aunused

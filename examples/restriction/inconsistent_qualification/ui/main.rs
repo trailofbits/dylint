@@ -180,3 +180,6 @@ mod nested_use_tree {
         let _ = sink();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

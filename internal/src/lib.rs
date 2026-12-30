@@ -2,6 +2,8 @@
 #![cfg_attr(dylint_lib = "supplementary", allow(nonexistent_path_in_comment))]
 #![cfg_attr(nightly, feature(rustc_private))]
 
+pub use anyhow::Result;
+
 #[cfg(feature = "cargo")]
 pub mod cargo;
 

@@ -8,3 +8,6 @@ fn main() {
     ys.extend(xs.iter()); // Using .iter() is necessary here to preserve xs
     println!("{:?}", xs); // `xs` is still accessible here because we used .iter() above
 }
+
+//@check-pass
+//@compile-flags: -Aunused

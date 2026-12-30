@@ -105,7 +105,7 @@ fn get_nearest_root_span(mut span: Span) -> Span {
 }
 
 #[test]
-fn ui() {
+fn ui() -> dylint_testing::Result<()> {
     use std::{
         io::{Write, stderr},
         path::Path,
@@ -121,12 +121,10 @@ fn ui() {
             "Skipping `ui` test as repository is not stored in the user's home directory"
         )
         .unwrap();
-        return;
+        return Ok(());
     }
 
-    dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui")
-        .rustc_flags(["--test"])
-        .run();
+    dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui").run()
 }
 
 // Combined test for context allowances (build script and test context)

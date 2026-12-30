@@ -15,3 +15,6 @@ fn test_function_with_home_path() {
     let _ = env!("CARGO_MANIFEST_DIR");
     let _ = option_env!("CARGO");
 }
+
+//@check-pass
+//@compile-flags: -Aunused

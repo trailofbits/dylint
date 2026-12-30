@@ -8,13 +8,11 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/trailofbits/dylint"
 
 [dependencies]
-anyhow = { workspace = true }
 cargo_metadata = { workspace = true }
-compiletest_rs = { workspace = true }
 env_logger = { workspace = true }
 once_cell = { workspace = true }
 regex = { workspace = true }
-tempfile = { workspace = true }
+ui_test = { workspace = true }
 
 dylint = { version = "=6.8.0", path = "../../dylint" }
 dylint_internal = { version = "=6.8.0", path = "../../internal", features = [

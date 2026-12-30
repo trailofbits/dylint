@@ -230,7 +230,7 @@ The following utilities can be helpful for writing Dylint libraries:
 
 - [`dylint-link`] is a wrapper around Rust's default linker (`cc`) that creates a copy of your library with a filename that Dylint recognizes.
 - [`dylint_library!`] is a macro that automatically defines the `dylint_version` function and adds the `extern crate rustc_driver` declaration.
-- [`ui_test`] is a function that can be used to test Dylint libraries. It provides convenient access to the [`compiletest_rs`] package.
+- [`ui_test`] is a function that can be used to test Dylint libraries. It provides convenient access to the [`ui_test`][`oli-obk/ui_test`] package.
 - [`clippy_utils`] is a collection of utilities to make writing lints easier. It is generously made public by the Rust Clippy Developers. Note that, like `rustc`, `clippy_utils` provides no stability guarantees for its APIs.
 
 ## Resources
@@ -279,12 +279,12 @@ Helpful resources for writing lints include the following:
 [`abs_home_path`]: ../examples/general/abs_home_path
 [`bc16236`]: https://github.com/trailofbits/dylint/commit/bc16236fb34c3f98139d2dad469e6a7de179d68d
 [`clippy_utils`]: https://github.com/rust-lang/rust-clippy/tree/main/clippy_utils
-[`compiletest_rs`]: https://github.com/Manishearth/compiletest-rs
 [`dylint-link`]: ../dylint-link
 [`dylint_library!`]: ../utils/linting
 [`dylint_linting`]: ../utils/linting
 [`non_local_effect_before_unhandled_error`]: ../examples/general/non_local_effect_before_unhandled_error
 [`non_thread_safe_call_in_test`]: ../examples/general/non_thread_safe_call_in_test
+[`oli-obk/ui_test`]: https://github.com/oli-obk/ui_test
 [`try_io_result`]: ../examples/restriction/try_io_result
 [`ui_test`]: ../utils/testing
 [`unknown_lints`]: https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unknown-lints

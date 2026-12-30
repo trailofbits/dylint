@@ -4,3 +4,6 @@ fn helper() {}
 fn test() {
     helper();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

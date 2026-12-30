@@ -223,6 +223,6 @@ fn is_option(cx: &LateContext<'_>, ty: ty::Ty<'_>) -> bool {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui")
 }

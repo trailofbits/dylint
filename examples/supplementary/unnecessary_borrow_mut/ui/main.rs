@@ -26,3 +26,6 @@ fn main() {
 }
 
 fn require_mut_ref(_: &mut u32) {}
+
+//@check-pass
+//@compile-flags: -Aunused

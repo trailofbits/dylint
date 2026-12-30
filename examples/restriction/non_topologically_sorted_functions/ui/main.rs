@@ -17,3 +17,6 @@ struct TestStruct;
 fn baz() {
     foo();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

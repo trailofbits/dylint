@@ -38,3 +38,6 @@ const JSON: &str = include_str!("string.json");
 fn main() {
     let _ = (STRING, BYTE_STRING, RAW_STRING, JSON);
 }
+
+//@check-pass
+//@compile-flags: -Aunused

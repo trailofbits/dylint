@@ -420,11 +420,11 @@ fn get_ufcs_type_name<'tcx>(
 }
 
 #[test]
-fn ui_eta() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "eta");
+fn ui_eta() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "eta")
 }
 
 #[test]
-fn ui_ref_aware() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ref_aware");
+fn ui_ref_aware() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ref_aware")
 }
