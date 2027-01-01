@@ -1,13 +1,10 @@
 use assert_cmd::assert::{AssertResult, OutputAssertExt};
 use dylint_internal::env;
-use rustc_version::{Channel, version_meta};
 use std::sync::Mutex;
 use tempfile::TempDir;
 
-#[test]
-fn channel_is_nightly() {
-    assert!(matches!(version_meta().unwrap().channel, Channel::Nightly));
-}
+#[rustversion::not(nightly)]
+compile_error!("these tests require a nightly Rust toolchain");
 
 #[test]
 #[ignore = "recent nightlies started rejecting Cargo feature `doc_auto_cfg`, which some of `dylint_linting`'s dependencies use"]
