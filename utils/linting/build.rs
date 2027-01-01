@@ -3,6 +3,12 @@ const COMPONENTS: &[&str] = &["llvm-tools-preview", "rustc-dev"];
 fn main() {
     check_components();
 
+    // `nightly-2026-10-22` introduced default field values for `Lint` (rust-lang/rust#164329).
+    println!("cargo:rustc-check-cfg=cfg(since_2026_10_21)");
+    if rustversion::cfg!(since(2026 - 10 - 21)) {
+        println!("cargo:rustc-cfg=since_2026_10_21");
+    }
+
     #[cfg(docsrs)]
     add_components();
 }
