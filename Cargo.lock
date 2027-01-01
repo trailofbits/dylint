@@ -597,6 +597,7 @@ dependencies = [
  "pastey",
  "predicates",
  "regex",
+ "rustversion",
  "semver",
  "serde",
  "serde_json",
