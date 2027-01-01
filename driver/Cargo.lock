@@ -157,6 +157,7 @@ dependencies = [
  "log",
  "pastey",
  "regex",
+ "rustversion",
  "semver",
  "tempfile",
  "toml",

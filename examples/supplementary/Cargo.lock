@@ -392,6 +392,7 @@ dependencies = [
  "log",
  "pastey",
  "regex",
+ "rustversion",
  "semver",
  "serde",
  "serde_json",
