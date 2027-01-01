@@ -175,7 +175,7 @@ fn callee_def_id(cx: &LateContext<'_>, expr: &Expr<'_>) -> Option<DefId> {
         ExprKind::Call(callee, _) => {
             let callee_ty = cx.typeck_results().expr_ty(callee);
             if let ty::FnDef(callee_def_id, _) = callee_ty.kind() {
-                Some(*callee_def_id)
+                Some(callee_def_id)
             } else {
                 None
             }
@@ -193,7 +193,7 @@ fn peel_refs_and_rcs<'tcx>(
     loop {
         match ty.kind() {
             ty::Ref(_, referent_ty, _) => {
-                ty = *referent_ty;
+                ty = referent_ty;
             }
             // smoelius: If the initializer originates from the same module as `Arc` or `Rc`, don't
             // peel them.
@@ -273,7 +273,7 @@ fn module_public_children(tcx: ty::TyCtxt<'_>, module_def_id: DefId) -> Vec<(Sym
 // smoelius: `erase_substs` is incomplete.
 fn erase_substs<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: ty::Ty<'tcx>) -> ty::Ty<'tcx> {
     match ty.kind() {
-        ty::Adt(adt_def, _) => ty::Ty::new_adt(tcx, *adt_def, ty::GenericArgs::empty()),
+        ty::Adt(adt_def, _) => ty::Ty::new_adt(tcx, adt_def, ty::GenericArgs::empty()),
         _ => ty,
     }
 }

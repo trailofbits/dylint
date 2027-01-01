@@ -244,7 +244,7 @@ fn peel_unwanted<'tcx>(
     loop {
         match ty.kind() {
             ty::Ref(_, referent_ty, _) => {
-                ty = *referent_ty;
+                ty = referent_ty;
                 continue;
             }
             ty::Adt(adt_def, substs) if match_def_path(cx, adt_def.did(), &BOX) => {
