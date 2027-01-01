@@ -3,12 +3,9 @@ use dylint_internal::{
     CommandExt,
     rustup::{SanitizeEnvironment, active_toolchain},
 };
-use rustc_version::{Channel, version_meta};
 
-#[test]
-fn channel_is_nightly() {
-    assert!(matches!(version_meta().unwrap().channel, Channel::Nightly));
-}
+#[rustversion::not(nightly)]
+compile_error!("These tests require a nightly Rust toolchain.");
 
 #[cfg_attr(dylint_lib = "general", allow(non_thread_safe_call_in_test))]
 #[test]

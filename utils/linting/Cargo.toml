@@ -28,7 +28,6 @@ dylint_internal = { version = "=6.8.0", path = "../../internal", features = [
 
 [dev-dependencies]
 assert_cmd = "2.2"
-rustc_version = "0.4"
 tempfile = "3.27"
 
 [features]
