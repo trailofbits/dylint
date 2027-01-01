@@ -697,7 +697,7 @@ fn inner_arg_implements_traits<'tcx>(
 }
 
 // `caller_clauses` was copied from Clippy:
-// https://github.com/rust-lang/rust-clippy/blob/2dd71153b54873bce06a89b65653f346fb528d13/clippy_lints/src/methods/unnecessary_to_owned.rs#L536-L539
+// https://github.com/rust-lang/rust-clippy/blob/57957ea010d3daeff2b66731048131e012b6ef60/clippy_lints/src/methods/unnecessary_to_owned.rs#L536-L543
 
 /// Returns all caller bounds in the `ParamEnv` of `def_id`.
 fn caller_clauses<'tcx>(
@@ -707,7 +707,7 @@ fn caller_clauses<'tcx>(
     cx.tcx
         .param_env(def_id)
         .caller_bounds()
-        .all_clauses(cx.tcx)
+        .all_clauses_interned(cx.tcx)
         .iter()
 }
 
