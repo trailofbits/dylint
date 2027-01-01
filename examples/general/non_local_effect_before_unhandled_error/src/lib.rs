@@ -159,7 +159,7 @@ impl<'tcx> LateLintPass<'tcx> for NonLocalEffectBeforeUnhandledError {
         // entirely if none are found.
         let mut non_local_calls: Vec<(BasicBlock, DefId, Span, NonLocalEffect)> = Vec::new();
         for (block, basic_block) in mir.basic_blocks.iter_enumerated() {
-            let terminator = basic_block.terminator();
+            let terminator = &basic_block.terminator;
             let TerminatorKind::Call {
                 func,
                 destination,
@@ -202,7 +202,7 @@ impl<'tcx> LateLintPass<'tcx> for NonLocalEffectBeforeUnhandledError {
         let mut reported: FxHashMap<DefId, (Span, NonLocalEffect)> = FxHashMap::default();
 
         for (block, callee_def_id, fn_span, info) in non_local_calls {
-            let destination_local = match &mir[block].terminator().kind {
+            let destination_local = match &mir[block].terminator.kind {
                 TerminatorKind::Call { destination, .. } => destination.local,
                 _ => continue,
             };

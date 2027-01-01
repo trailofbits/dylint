@@ -153,7 +153,7 @@ fn is_call_with_mut_ref_or_const_ref<'tcx>(
 ) -> Option<(String, Span)> {
     let index = path[0];
     let basic_block = &mir[index];
-    let terminator = basic_block.terminator();
+    let terminator = &basic_block.terminator;
     if let TerminatorKind::Call {
         func,
         args,
@@ -228,7 +228,7 @@ fn collect_locals_and_constants<'tcx>(
         let basic_block = &mir[index];
 
         if i != 0 {
-            let terminator = basic_block.terminator();
+            let terminator = &basic_block.terminator;
             if let TerminatorKind::Call {
                 func,
                 destination,
