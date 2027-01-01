@@ -114,7 +114,6 @@ mod tests {
             let mut command = Command::new(&*CARGO_DYLINT_PATH);
             command.args(["dylint", "--lib", "clippy"]);
             if let Some(rustflags) = example_rustflags {
-                // Extend build.rustflags so the lint keeps the default_field_values feature.
                 command.env(
                     env::CARGO_BUILD_RUSTFLAGS,
                     String::from("--cfg no_dev_dependencies ") + rustflags,
