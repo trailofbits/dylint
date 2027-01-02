@@ -1,16 +1,14 @@
 use anyhow::{Context, Result, anyhow, bail};
 use dylint_internal::{
-    clippy_utils::{Rev, Revs, clippy_repository, clippy_repository_path},
+    clippy_utils::{Rev, Revs, clippy_repository, clippy_repository_path, file_at_revision},
     env,
     rustup::{parse_channel_as_nightly, parse_toolchain},
 };
-use git2::Oid;
 use proc_macro2::TokenTree;
 use std::{
     fs::{OpenOptions, read_to_string, write},
     io::Write,
-    path::PathBuf,
-    process::Command,
+    path::{Path, PathBuf},
 };
 use syn::{Item, ItemMacro, Macro, parse_file};
 
@@ -72,21 +70,21 @@ fn clippy_utils_has_extra_symbols(rustup_toolchain: &str) -> Result<Option<Strin
 }
 
 fn clippy_utils_sym_rs(channel: Option<&str>) -> Result<String> {
-    let workdir = if let Some(channel) = channel {
+    let sym_path = Path::new("clippy_utils/src/sym.rs");
+    if let Some(channel) = channel {
         let rev = rev_from_channel(channel)?;
-        checkout_clippy_revision(rev.oid)?
-    } else {
-        let Some(path) = clippy_repository_path()? else {
-            bail!(
-                "{} requires {} to be set",
-                env::DYLINT_CLIPPY_REPO_PINNED,
-                env::DYLINT_CLIPPY_REPO
-            );
-        };
-        path
-    };
+        let repository = clippy_repository(false)?;
+        return file_at_revision(&repository, rev.oid, sym_path);
+    }
 
-    let sym_path = workdir.join("clippy_utils/src/sym.rs");
+    let Some(path) = clippy_repository_path()? else {
+        bail!(
+            "{} requires {} to be set",
+            env::DYLINT_CLIPPY_REPO_PINNED,
+            env::DYLINT_CLIPPY_REPO
+        );
+    };
+    let sym_path = path.join(sym_path);
     read_to_string(&sym_path)
         .with_context(|| format!("`read_to_string` failed for `{}`", sym_path.display()))
 }
@@ -100,24 +98,6 @@ fn rev_from_channel(channel: &str) -> Result<Rev> {
         Some(result) => result,
         None => Err(anyhow!("Could not find revision for channel {channel}")),
     }
-}
-
-fn checkout_clippy_revision(rev: Oid) -> Result<PathBuf> {
-    let repository = clippy_repository(false)?;
-    let Some(workdir) = repository.workdir() else {
-        bail!("Repository has no working directory");
-    };
-
-    let mut command = Command::new("git");
-    command
-        .current_dir(workdir)
-        .args(["checkout", &rev.to_string()]);
-    let status = command
-        .status()
-        .with_context(|| format!("command failed: {command:?}"))?;
-    assert!(status.success());
-
-    Ok(workdir.to_path_buf())
 }
 
 fn quoted_symbols(sym_rs: &str) -> Result<Vec<String>> {

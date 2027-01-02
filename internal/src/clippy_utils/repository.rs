@@ -1,13 +1,22 @@
-use crate::{clone, env, git2::Repository, home};
-use anyhow::{Context, Result, anyhow, ensure};
-use std::{cell::RefCell, env::var_os, path::PathBuf, rc::Rc};
+use crate::{
+    clone, env,
+    git2::{Oid, Repository},
+    home,
+};
+use anyhow::{Context, Result, ensure};
+use std::{
+    cell::RefCell,
+    env::var_os,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 use tempfile::{TempDir, tempdir};
 
 const RUST_CLIPPY_URL: &str = "https://github.com/rust-lang/rust-clippy";
 
 // smoelius: `thread_local!` because `git2::Repository` cannot be shared between threads safely.
 thread_local! {
-    static TMPDIR_AND_REPOSITORY: RefCell<Option<(TempDir, Rc<Repository>)>> = const { RefCell::new(None) };
+    static TMPDIR_AND_REPOSITORY: RefCell<Option<(Option<TempDir>, Rc<Repository>)>> = const { RefCell::new(None) };
 }
 
 pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
@@ -16,32 +25,19 @@ pub fn clippy_repository(quiet: bool) -> Result<Rc<Repository>> {
             return Ok(repository.clone());
         }
 
-        let tempdir = tempdir().with_context(|| "`tempdir` failed")?;
-
-        let repository = if let Some(path) = clippy_repository_path()? {
-            // EricLiu2000: Revision searches change HEAD and the worktree. Keep the supplied
-            // repository unchanged, and clone only from its local object database.
-            let source = Repository::open(&path).with_context(|| {
+        let (tempdir, repository) = if let Some(path) = clippy_repository_path()? {
+            let repository = Repository::open(&path).with_context(|| {
                 format!(
                     "{} must point to a Git repository: `{}`",
                     env::DYLINT_CLIPPY_REPO,
                     path.display()
                 )
             })?;
-            let source_path = source.path().to_str().ok_or_else(|| {
-                anyhow!(
-                    "Clippy Git repository path is not valid UTF-8: `{}`",
-                    source.path().display()
-                )
-            })?;
-            Repository::clone(source_path, &tempdir).with_context(|| {
-                format!(
-                    "Could not clone local Clippy repository `{}`",
-                    path.display()
-                )
-            })?
+            (None, repository)
         } else {
-            clone(RUST_CLIPPY_URL, "main", tempdir.path(), quiet)?
+            let tempdir = tempdir().with_context(|| "`tempdir` failed")?;
+            let repository = clone(RUST_CLIPPY_URL, "main", tempdir.path(), quiet)?;
+            (Some(tempdir), repository)
         };
         let repository = Rc::new(repository);
 
@@ -70,14 +66,25 @@ pub fn clippy_repository_path() -> Result<Option<PathBuf>> {
     Ok(Some(path))
 }
 
+/// Reads a UTF-8 file from a commit without changing HEAD or the working tree.
+pub fn file_at_revision(repository: &Repository, rev: Oid, path: &Path) -> Result<String> {
+    (|| -> Result<String> {
+        let commit = repository.find_commit(rev)?;
+        let tree = commit.tree()?;
+        let entry = tree.get_path(path)?;
+        let blob = repository.find_blob(entry.id())?;
+        Ok(std::str::from_utf8(blob.content())?.to_owned())
+    })()
+    .with_context(|| format!("Could not read `{}` at revision `{rev}`", path.display()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::CommandExt;
     use std::{
         env::current_exe,
-        fs::{create_dir, read_to_string, write},
-        path::Path,
+        fs::{create_dir, write},
         process::Command,
     };
 
@@ -86,18 +93,18 @@ mod tests {
     #[test]
     fn supplied_repository() {
         if var_os(DYLINT_TEST_REPOSITORY).is_some() {
+            let supplied = Repository::open(var_os(env::DYLINT_CLIPPY_REPO).unwrap()).unwrap();
             let repository = clippy_repository(true).unwrap();
+            assert_eq!(supplied.path(), repository.path());
             let head = repository
                 .head()
                 .and_then(|reference| reference.peel_to_commit())
                 .unwrap();
             assert_eq!("second", head.message().unwrap());
             let parent = head.parent(0).unwrap();
-            repository.checkout_tree(parent.as_object(), None).unwrap();
-            repository.set_head_detached(parent.id()).unwrap();
             assert_eq!(
                 "first",
-                read_to_string(repository.workdir().unwrap().join("source")).unwrap()
+                file_at_revision(&repository, parent.id(), Path::new("source")).unwrap()
             );
             return;
         }
@@ -127,6 +134,13 @@ mod tests {
         repository.set_head_detached(second).unwrap();
 
         run_child(dir.path(), "supplied_repository");
+
+        let bare = tempdir().unwrap();
+        git2::build::RepoBuilder::new()
+            .bare(true)
+            .clone(dir.path().to_str().unwrap(), bare.path())
+            .unwrap();
+        run_child(bare.path(), "supplied_repository");
     }
 
     #[test]
