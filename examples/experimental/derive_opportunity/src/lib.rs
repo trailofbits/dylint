@@ -22,14 +22,14 @@ use rustc_attr_ir::find_attr;
 use rustc_data_structures::fx::{FxHashMap, FxHashSet};
 use rustc_errors::Applicability;
 use rustc_hir::{Item, ItemKind, def_id::DefId};
-use rustc_lint::{LateContext, LateLintPass, LintStore, declare_lint, impl_lint_pass};
+use rustc_lint::{LateContext, LateLintPass, LintStore, impl_lint_pass};
 use rustc_middle::ty::{self, Upcast};
 use rustc_session::Session;
 use rustc_span::{ExpnKind, MacroKind, Symbol, sym};
 use serde::Deserialize;
 use std::{cell::RefCell, iter};
 
-declare_lint! {
+dylint_linting::declare_lint! {
     /// ### What it does
     ///
     /// Checks for data structures that could derive additional traits.
@@ -173,7 +173,7 @@ impl<'tcx> DeriveOpportunity<'tcx> {
                 .collect::<FxHashSet<_>>();
             let mut traits_derivable_for_at_least_one_field = FxHashSet::default();
             for field_def in adt_def.all_fields() {
-                let field_ty = field_def.ty(cx.tcx, *substs).skip_norm_wip();
+                let field_ty = field_def.ty(cx.tcx, substs).skip_norm_wip();
 
                 let field_applied_macros = self
                     .derivable_traits(cx)

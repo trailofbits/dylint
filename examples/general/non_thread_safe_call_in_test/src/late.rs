@@ -9,11 +9,11 @@ use rustc_hir::{
     def_id::{DefId, LocalDefId},
     intravisit::{Visitor, walk_body, walk_expr},
 };
-use rustc_lint::{LateContext, LateLintPass, declare_lint, impl_lint_pass};
+use rustc_lint::{LateContext, LateLintPass, impl_lint_pass};
 use rustc_middle::{hir::nested_filter, ty};
 use std::collections::HashSet;
 
-declare_lint! {
+dylint_linting::declare_lint! {
     /// ### What it does
     ///
     /// Checks for calls to non-thread-safe functions in code attributed with `#[test]`. For this

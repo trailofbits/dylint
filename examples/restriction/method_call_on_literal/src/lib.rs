@@ -92,7 +92,7 @@ fn receiver_type_and_borrow(
     // Check the declared receiver before substituting `Self`.
     let sig = cx.tcx.fn_sig(method_def_id).skip_binder().skip_binder();
     let (ty, borrow) = if sig.inputs()[0].is_ref()
-        && let ty::Ref(_, inner, mutability) = *adjusted.kind()
+        && let ty::Ref(_, inner, mutability) = adjusted.kind()
     {
         let borrow = if !typeck
             .expr_adjustments(receiver)

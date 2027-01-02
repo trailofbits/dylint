@@ -38,9 +38,6 @@ dylint_internal = { version = "=6.8.0", path = "../internal", features = [
     "rustup",
 ] }
 
-[dev-dependencies]
-rustc_version = "0.4"
-
 [lints.clippy]
 nursery = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }

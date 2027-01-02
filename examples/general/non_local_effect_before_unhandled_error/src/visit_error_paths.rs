@@ -40,7 +40,7 @@ pub fn visit_error_paths<'tcx>(
     visitor: impl Fn(&[BasicBlock], &DenseBitSet<BasicBlock>, Option<Span>),
 ) {
     for (index, basic_block) in mir.basic_blocks.iter_enumerated() {
-        let terminator = basic_block.terminator();
+        let terminator = &basic_block.terminator;
         if terminator.kind == TerminatorKind::Return {
             let mut guide = Guide::new(work_limit, cx, def_id, mir, &visitor);
             let state = State::new();
@@ -157,7 +157,7 @@ where
             }
             let mut state = state.clone();
             let basic_block = &self.mir[predecessor];
-            let terminator = basic_block.terminator();
+            let terminator = &basic_block.terminator;
             match &terminator.kind {
                 TerminatorKind::Return => {
                     unreachable!();
@@ -307,7 +307,7 @@ fn ends_with_discriminant_switch<'tcx>(
     index: BasicBlock,
 ) -> Option<Place<'tcx>> {
     let basic_block = &mir[index];
-    let terminator = basic_block.terminator();
+    let terminator = &basic_block.terminator;
     if let TerminatorKind::SwitchInt { discr, .. } = &terminator.kind
         && let Some(discr_place) = discr.place()
     {

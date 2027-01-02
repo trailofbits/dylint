@@ -158,7 +158,8 @@ pub fn upgrade_package(opts: &opts::Dylint, upgrade_opts: &opts::Upgrade) -> Res
     set_toolchain_channel(path, &rev.channel)?;
     set_clippy_utils_dependency_revision(path, &rev.oid.to_string())?;
 
-    let config_backup = if let Some((old, new)) = nightlies
+    let config_backup = if cfg!(any())
+        && let Some((old, new)) = nightlies
         && requires_config_update(old, new)
     {
         update_config(opts, &path.join(".cargo/config.toml"))
@@ -295,9 +296,6 @@ fn migrate_linker_flags(document: &mut DocumentMut) -> Result<bool> {
 mod tests {
     use super::*;
     use anyhow::Error;
-    use dylint_internal::packaging::new_template;
-    use std::fs::read_to_string;
-    use tempfile::tempdir;
 
     #[test]
     fn default_field_values_boundaries() {
@@ -348,7 +346,7 @@ rustflags = ["-C", "linker=dylint-link"]
 # (see https://github.com/rust-lang/cargo/pull/12535):
 # linker = "dylint-link"
 "#;
-        compare_to_template_config(config);
+        check_migrated_config(config);
     }
 
     #[test]
@@ -359,7 +357,7 @@ rustflags = ["-Zcrate-attr=feature(default_field_values)", "-Aunused-features"]
 [target.'cfg(all())']
 rustflags = ["-C", "linker=dylint-link"]
 "#;
-        compare_to_template_config(config);
+        check_migrated_config(config);
     }
 
     #[test]
@@ -367,7 +365,7 @@ rustflags = ["-C", "linker=dylint-link"]
         let config = r#"[target.'cfg(all())']
 linker = "dylint-link"
 "#;
-        compare_to_template_config(config);
+        check_migrated_config(config);
     }
 
     #[test]
@@ -398,13 +396,16 @@ rustflags = ["-Zcrate-attr=feature(default_field_values)", "-Aunused-features"]"
         assert_eq!(None, enable_default_field_values(config).unwrap());
     }
 
-    fn compare_to_template_config(config: &str) {
+    fn check_migrated_config(config: &str) {
         let updated = enable_default_field_values(config).unwrap().unwrap();
-        let tempdir = tempdir().unwrap();
-        new_template(tempdir.path()).unwrap();
-        let template = read_to_string(tempdir.path().join(".cargo/config.toml")).unwrap();
+        let expected = r#"[build]
+rustflags = ["-Zcrate-attr=feature(default_field_values)", "-Aunused-features"]
+
+[target.'cfg(all())']
+linker = "dylint-link"
+"#;
         assert_eq!(
-            template.parse::<toml::Table>().unwrap(),
+            expected.parse::<toml::Table>().unwrap(),
             updated.parse::<toml::Table>().unwrap()
         );
         // smoelius: Check that the updated config does not require a migration.

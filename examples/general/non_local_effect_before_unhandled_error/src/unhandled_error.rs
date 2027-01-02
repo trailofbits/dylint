@@ -89,7 +89,7 @@ impl<'tcx> UnhandledErrorsAnalysis<'_, 'tcx> {
         state_at_start: &IndexVec<BasicBlock, DenseBitSet<Local>>,
     ) -> DenseBitSet<Local> {
         let n_locals = self.mir.local_decls.len();
-        let terminator = &self.mir[block].terminator().kind;
+        let terminator = &self.mir[block].terminator.kind;
 
         match terminator {
             TerminatorKind::Return | TerminatorKind::Unreachable => {
@@ -118,7 +118,7 @@ impl<'tcx> UnhandledErrorsAnalysis<'_, 'tcx> {
             }
             _ => {
                 let mut joined = DenseBitSet::new_empty(n_locals);
-                for succ in self.mir[block].terminator().successors() {
+                for succ in self.mir[block].terminator.successors() {
                     joined.union(&state_at_start[succ]);
                 }
                 joined
@@ -134,7 +134,7 @@ impl<'tcx> UnhandledErrorsAnalysis<'_, 'tcx> {
         mut state: DenseBitSet<Local>,
     ) -> DenseBitSet<Local> {
         let basic_block = &self.mir[block];
-        let terminator = basic_block.terminator();
+        let terminator = &basic_block.terminator;
 
         match &terminator.kind {
             TerminatorKind::Return => {

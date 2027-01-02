@@ -220,7 +220,7 @@ impl<'tcx> LateLintPass<'tcx> for MissingDocCommentLlm {
                 })
         })();
 
-        let insertion_point = skip_preceding_line_comments(cx, earliest_attr_span(cx, item));
+        let insertion_point = skip_preceding_comments_and_attrs(cx, earliest_attr_span(cx, item));
 
         span_lint_and_then(
             cx,
@@ -343,7 +343,7 @@ fn extract_doc_comment(response: &str) -> Option<String> {
     }
 }
 
-fn skip_preceding_line_comments(cx: &LateContext<'_>, mut span: Span) -> Span {
+fn skip_preceding_comments_and_attrs(cx: &LateContext<'_>, mut span: Span) -> Span {
     while span.lo() >= BytePos(1) {
         let SourceFileAndLine { sf, line } = cx
             .sess()
@@ -352,9 +352,14 @@ fn skip_preceding_line_comments(cx: &LateContext<'_>, mut span: Span) -> Span {
             .unwrap();
         let lo_prev_relative = sf.lines()[line];
         let lo_prev = sf.absolute_position(lo_prev_relative);
-        let span_prev = span.with_lo(lo_prev);
-        if snippet_opt(cx, span_prev).is_some_and(|snippet| snippet.starts_with("//")) {
-            span = span_prev;
+        let prev_line = span.with_lo(lo_prev).with_hi(span.lo());
+        // rustc omits lint attributes for unloaded tools from HIR. Include adjacent
+        // single-line outer attributes so the suggestion stays above their comments.
+        if snippet_opt(cx, prev_line).is_some_and(|snippet| {
+            let line = snippet.trim();
+            line.starts_with("//") || (line.starts_with("#[") && line.ends_with(']'))
+        }) {
+            span = span.with_lo(lo_prev);
         } else {
             break;
         }
@@ -367,7 +372,7 @@ fn earliest_attr_span(cx: &LateContext<'_>, item: &Item<'_>) -> Span {
         .hir_attrs(item.hir_id())
         .iter()
         .filter_map(|attr| match attr {
-            Attribute::Tool(attr) | Attribute::DeriveHelper(attr) => Some(attr.span),
+            Attribute::Tool { item, .. } | Attribute::DeriveHelper(item) => Some(item.span),
             Attribute::Parsed(AttributeKind::LintCheck(lints)) => {
                 lints.first().map(|lint| lint.attr_span)
             }

@@ -214,7 +214,7 @@ impl<'tcx> LateLintPass<'tcx> for UnnecessaryConversionForTrait {
                             outer_fn_sig,
                             outer_substs,
                             i,
-                            *param_ty,
+                            param_ty,
                             new_ty,
                         )
                     {
@@ -548,7 +548,7 @@ fn get_callee_generic_args_and_args<'tcx>(
         && let ty::FnDef(callee_def_id, _) = callee_ty.kind()
     {
         let generic_args = cx.typeck_results().node_args(callee.hir_id);
-        return Some((*callee_def_id, generic_args, None, args));
+        return Some((callee_def_id, generic_args, None, args));
     }
     if let ExprKind::MethodCall(_, recv, args, _) = expr.kind
         && let Some(method_def_id) = cx.typeck_results().type_dependent_def_id(expr.hir_id)
@@ -574,7 +574,7 @@ fn peel_boxes<'tcx>(cx: &LateContext<'tcx>, mut expr: &'tcx Expr<'tcx>) -> &'tcx
             && matches!(inner_arg.kind, ExprKind::Array(_))
             && let callee_ty = cx.typeck_results().expr_ty(callee)
             && let FnDef(callee_def_id, _) = callee_ty.kind()
-            && match_def_path(cx, *callee_def_id, &WRITE_BOX_VIA_MOVE)
+            && match_def_path(cx, callee_def_id, &WRITE_BOX_VIA_MOVE)
         {
             expr = inner_arg;
             continue;
@@ -697,7 +697,7 @@ fn inner_arg_implements_traits<'tcx>(
 }
 
 // `caller_clauses` was copied from Clippy:
-// https://github.com/rust-lang/rust-clippy/blob/2dd71153b54873bce06a89b65653f346fb528d13/clippy_lints/src/methods/unnecessary_to_owned.rs#L536-L539
+// https://github.com/rust-lang/rust-clippy/blob/57957ea010d3daeff2b66731048131e012b6ef60/clippy_lints/src/methods/unnecessary_to_owned.rs#L536-L543
 
 /// Returns all caller bounds in the `ParamEnv` of `def_id`.
 fn caller_clauses<'tcx>(
@@ -707,7 +707,7 @@ fn caller_clauses<'tcx>(
     cx.tcx
         .param_env(def_id)
         .caller_bounds()
-        .all_clauses(cx.tcx)
+        .all_clauses_interned(cx.tcx)
         .iter()
 }
 
@@ -765,7 +765,7 @@ fn replace_types<'tcx>(
                     ) && substs[term_param_ty.index as usize]
                         != ty::GenericArg::from(projected_ty)
                     {
-                        deque.push_back((*term_param_ty, projected_ty));
+                        deque.push_back((term_param_ty, projected_ty));
                     }
                 }
             }

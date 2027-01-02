@@ -30,6 +30,9 @@ toml = { workspace = true, optional = true }
 toml_edit = { workspace = true, optional = true }
 walkdir = { workspace = true, optional = true }
 
+[build-dependencies]
+rustversion = { workspace = true }
+
 [dev-dependencies]
 assert_cmd = { workspace = true }
 predicates = { workspace = true }

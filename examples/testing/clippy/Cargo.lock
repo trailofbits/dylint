@@ -152,8 +152,8 @@ dependencies = [
 
 [[package]]
 name = "clippy_config"
-version = "0.1.102"
-source = "git+https://github.com/rust-lang/rust-clippy?rev=2dd71153b54873bce06a89b65653f346fb528d13#2dd71153b54873bce06a89b65653f346fb528d13"
+version = "0.1.103"
+source = "git+https://github.com/rust-lang/rust-clippy?rev=57957ea010d3daeff2b66731048131e012b6ef60#57957ea010d3daeff2b66731048131e012b6ef60"
 dependencies = [
  "arrayvec",
  "clippy_utils",
@@ -163,8 +163,8 @@ dependencies = [
 
 [[package]]
 name = "clippy_lints"
-version = "0.1.102"
-source = "git+https://github.com/rust-lang/rust-clippy?rev=2dd71153b54873bce06a89b65653f346fb528d13#2dd71153b54873bce06a89b65653f346fb528d13"
+version = "0.1.103"
+source = "git+https://github.com/rust-lang/rust-clippy?rev=57957ea010d3daeff2b66731048131e012b6ef60#57957ea010d3daeff2b66731048131e012b6ef60"
 dependencies = [
  "arrayvec",
  "cargo_metadata",
@@ -185,8 +185,8 @@ dependencies = [
 
 [[package]]
 name = "clippy_utils"
-version = "0.1.102"
-source = "git+https://github.com/rust-lang/rust-clippy?rev=2dd71153b54873bce06a89b65653f346fb528d13#2dd71153b54873bce06a89b65653f346fb528d13"
+version = "0.1.103"
+source = "git+https://github.com/rust-lang/rust-clippy?rev=57957ea010d3daeff2b66731048131e012b6ef60#57957ea010d3daeff2b66731048131e012b6ef60"
 dependencies = [
  "arrayvec",
  "itertools",
@@ -223,8 +223,8 @@ dependencies = [
 
 [[package]]
 name = "declare_clippy_lint"
-version = "0.1.102"
-source = "git+https://github.com/rust-lang/rust-clippy?rev=2dd71153b54873bce06a89b65653f346fb528d13#2dd71153b54873bce06a89b65653f346fb528d13"
+version = "0.1.103"
+source = "git+https://github.com/rust-lang/rust-clippy?rev=57957ea010d3daeff2b66731048131e012b6ef60#57957ea010d3daeff2b66731048131e012b6ef60"
 
 [[package]]
 name = "diff"
@@ -302,6 +302,7 @@ dependencies = [
  "log",
  "pastey",
  "regex",
+ "rustversion",
  "semver",
  "serde",
  "serde_json",

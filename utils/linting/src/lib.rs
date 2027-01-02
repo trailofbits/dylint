@@ -201,6 +201,12 @@
 //! [supplementary]: https://github.com/trailofbits/dylint/tree/main/examples/supplementary
 
 #![feature(rustc_private)]
+// Older library configurations also enable this feature via `-Zcrate-attr`.
+#![cfg_attr(
+    since_2026_10_21,
+    allow(duplicate_features),
+    feature(default_field_values)
+)]
 #![allow(clippy::useless_attribute)]
 #![cfg_attr(dylint_lib = "general", allow(crate_wide_allow))]
 #![cfg_attr(
@@ -238,7 +244,44 @@ pub use rustc_session::{declare_lint, declare_lint_pass, impl_lint_pass};
 
 #[rustversion::since(2026-08-21)]
 #[doc(hidden)]
-pub use rustc_lint_defs::{declare_lint, declare_lint_pass, impl_lint_pass};
+pub use rustc_lint_defs::{declare_lint_pass, impl_lint_pass};
+
+#[rustversion::all(since(2026-08-21), before(2026-10-21))]
+#[doc(hidden)]
+pub use rustc_lint_defs::declare_lint;
+
+#[cfg(since_2026_10_21)]
+#[doc(hidden)]
+pub use rustc_lint_defs::{Level, Lint, declare_lint as __rustc_declare_lint};
+
+// Construct the lint here so callers need neither `default_field_values` nor the `rustc_span`
+// import required by rustc's `declare_lint!` expansion.
+#[cfg(since_2026_10_21)]
+#[doc(hidden)]
+#[must_use]
+pub const fn __make_lint(name: &'static str, default_level: Level, desc: &'static str) -> Lint {
+    Lint {
+        name,
+        default_level,
+        desc,
+        ..
+    }
+}
+
+#[cfg(since_2026_10_21)]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! declare_lint {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
+        $(#[$attr])*
+        $vis static $NAME: &$crate::Lint =
+            &$crate::__make_lint(stringify!($NAME), $crate::Level::$Level, $desc);
+    };
+    // Forward declarations with additional rustc-specific options unchanged.
+    ($($tokens:tt)*) => {
+        $crate::__rustc_declare_lint! { $($tokens)* }
+    };
+}
 
 // smoelius: Including `extern crate rustc_driver` causes the library to link against
 // `librustc_driver.so`, which dylint-driver also links against. So, essentially, the library uses
@@ -426,7 +469,7 @@ macro_rules! __make_late_closure {
 
 #[macro_export]
 macro_rules! impl_pre_expansion_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr $(,)?) => {
         $crate::__declare_and_register_lint!(
             $(#[$attr])* $vis $NAME,
             $Level,
@@ -442,7 +485,7 @@ macro_rules! impl_pre_expansion_lint {
 
 #[macro_export]
 macro_rules! impl_early_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr $(,)?) => {
         $crate::__declare_and_register_lint!(
             $(#[$attr])* $vis $NAME,
             $Level,
@@ -458,7 +501,7 @@ macro_rules! impl_early_lint {
 
 #[macro_export]
 macro_rules! impl_late_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr $(,)?) => {
         $crate::__declare_and_register_lint!(
             $(#[$attr])* $vis $NAME,
             $Level,
@@ -474,7 +517,7 @@ macro_rules! impl_late_lint {
 
 #[macro_export]
 macro_rules! declare_pre_expansion_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
         $crate::paste::paste! {
             $crate::__declare_and_register_lint!(
                 $(#[$attr])* $vis $NAME,
@@ -490,7 +533,7 @@ macro_rules! declare_pre_expansion_lint {
 
 #[macro_export]
 macro_rules! declare_early_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
         $crate::paste::paste! {
             $crate::__declare_and_register_lint!(
                 $(#[$attr])* $vis $NAME,
@@ -506,7 +549,7 @@ macro_rules! declare_early_lint {
 
 #[macro_export]
 macro_rules! declare_late_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
         $crate::paste::paste! {
             $crate::__declare_and_register_lint!(
                 $(#[$attr])* $vis $NAME,

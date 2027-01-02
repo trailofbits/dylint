@@ -99,7 +99,7 @@ fn collect_borrow_mut_locals(cx: &LateContext<'_>, mir: &Body) -> Vec<(Local, Sp
     mir.basic_blocks
         .iter()
         .filter_map(|basic_block| {
-            let terminator = basic_block.terminator();
+            let terminator = &basic_block.terminator;
             if let TerminatorKind::Call {
                 func,
                 destination,
