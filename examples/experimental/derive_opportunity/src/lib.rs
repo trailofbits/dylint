@@ -73,7 +73,7 @@ declare_lint! {
     ///   derive.
     pub DERIVE_OPPORTUNITY,
     Warn,
-    "data structures that could derive additional traits"
+    "data structures that could derive additional traits",
 }
 
 impl_lint_pass!(DeriveOpportunity<'_> => [DERIVE_OPPORTUNITY]);

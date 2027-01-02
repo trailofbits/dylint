@@ -301,7 +301,7 @@ macro_rules! __maybe_mangle {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __declare_and_register_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $register_pass:ident, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $register_pass:ident, $pass:expr,) => {
         $crate::__maybe_exclude! {
             $crate::dylint_library!();
         }
@@ -318,7 +318,7 @@ macro_rules! __declare_and_register_lint {
             }
         }
 
-        $crate::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc);
+        $crate::declare_lint!($(#[$attr])* $vis $NAME, $Level, $desc,);
     };
 }
 
@@ -426,13 +426,13 @@ macro_rules! __make_late_closure {
 
 #[macro_export]
 macro_rules! impl_pre_expansion_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr $(,)?) => {
         $crate::__declare_and_register_lint!(
             $(#[$attr])* $vis $NAME,
             $Level,
             $desc,
             __register_pre_expansion_lint_pass,
-            || Box::new($pass)
+            || Box::new($pass),
         );
         $crate::paste::paste! {
             $crate::impl_lint_pass!([< $NAME:camel >] => [$NAME]);
@@ -442,13 +442,13 @@ macro_rules! impl_pre_expansion_lint {
 
 #[macro_export]
 macro_rules! impl_early_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr $(,)?) => {
         $crate::__declare_and_register_lint!(
             $(#[$attr])* $vis $NAME,
             $Level,
             $desc,
             __register_early_lint_pass,
-            || Box::new($pass)
+            || Box::new($pass),
         );
         $crate::paste::paste! {
             $crate::impl_lint_pass!([< $NAME:camel >] => [$NAME]);
@@ -458,13 +458,13 @@ macro_rules! impl_early_lint {
 
 #[macro_export]
 macro_rules! impl_late_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr, $pass:expr $(,)?) => {
         $crate::__declare_and_register_lint!(
             $(#[$attr])* $vis $NAME,
             $Level,
             $desc,
             __register_late_lint_pass,
-            $crate::__make_late_closure!($pass)
+            $crate::__make_late_closure!($pass),
         );
         $crate::paste::paste! {
             $crate::impl_lint_pass!([< $NAME:camel >] => [$NAME]);
@@ -474,14 +474,14 @@ macro_rules! impl_late_lint {
 
 #[macro_export]
 macro_rules! declare_pre_expansion_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
         $crate::paste::paste! {
             $crate::__declare_and_register_lint!(
                 $(#[$attr])* $vis $NAME,
                 $Level,
                 $desc,
                 __register_pre_expansion_lint_pass,
-                || Box::new([< $NAME:camel >])
+                || Box::new([< $NAME:camel >]),
             );
             $crate::declare_lint_pass!([< $NAME:camel >] => [$NAME]);
         }
@@ -490,14 +490,14 @@ macro_rules! declare_pre_expansion_lint {
 
 #[macro_export]
 macro_rules! declare_early_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
         $crate::paste::paste! {
             $crate::__declare_and_register_lint!(
                 $(#[$attr])* $vis $NAME,
                 $Level,
                 $desc,
                 __register_early_lint_pass,
-                || Box::new([< $NAME:camel >])
+                || Box::new([< $NAME:camel >]),
             );
             $crate::declare_lint_pass!([< $NAME:camel >] => [$NAME]);
         }
@@ -506,14 +506,14 @@ macro_rules! declare_early_lint {
 
 #[macro_export]
 macro_rules! declare_late_lint {
-    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr) => {
+    ($(#[$attr:meta])* $vis:vis $NAME:ident, $Level:ident, $desc:expr $(,)?) => {
         $crate::paste::paste! {
             $crate::__declare_and_register_lint!(
                 $(#[$attr])* $vis $NAME,
                 $Level,
                 $desc,
                 __register_late_lint_pass,
-                $crate::__make_late_closure!([< $NAME:camel >])
+                $crate::__make_late_closure!([< $NAME:camel >]),
             );
             $crate::declare_lint_pass!([< $NAME:camel >] => [$NAME]);
         }
