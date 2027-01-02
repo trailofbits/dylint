@@ -44,6 +44,6 @@ impl<'tcx> LateLintPass<'tcx> for FillMeIn {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_CRATE_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_CRATE_NAME"), "ui")
 }

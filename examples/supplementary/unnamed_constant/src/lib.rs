@@ -128,15 +128,15 @@ fn flips(value: u128) -> Vec<u32> {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }
 
 #[test]
-fn ui_threshold() {
+fn ui_threshold() -> dylint_testing::Result<()> {
     dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui_threshold")
         .dylint_toml("unnamed_constant.threshold = 2")
-        .run();
+        .run()
 }
 
 #[test]

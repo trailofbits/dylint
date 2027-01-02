@@ -145,6 +145,6 @@ fn is_tracing_span_guard(cx: &LateContext<'_>, def_id: DefId) -> bool {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui")
 }

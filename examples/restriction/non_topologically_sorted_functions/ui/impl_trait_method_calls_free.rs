@@ -13,3 +13,6 @@ impl Interface for Calculator {
         advance_chars();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

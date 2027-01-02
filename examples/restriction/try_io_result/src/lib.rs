@@ -100,6 +100,6 @@ fn is_io_result(cx: &LateContext<'_>, ty: Ty) -> bool {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_examples(env!("CARGO_PKG_NAME"));
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_examples(env!("CARGO_PKG_NAME"))
 }

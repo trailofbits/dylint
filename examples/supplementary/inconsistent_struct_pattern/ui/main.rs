@@ -22,3 +22,6 @@ fn main() {
     let Struct { b, a, c } = strukt;
     let Struct { c, b, a } = strukt;
 }
+
+//@check-pass
+//@compile-flags: -Aunused

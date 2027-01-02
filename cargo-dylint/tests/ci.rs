@@ -384,7 +384,7 @@ fn hack_each_feature_udeps() {
 
 #[test]
 fn license() {
-    let re = Regex::new(r"^[^:]*\b(Apache|BSD-3-Clause|ISC|MIT|Zlib|N/A)\b").unwrap();
+    let re = Regex::new(r"^[^:]*\b(Apache|BSD-3-Clause|ISC|MIT|MPL-2.0|Zlib|N/A)\b").unwrap();
 
     // smoelius: Skip examples directory for now.
     for entry in walkdir(false).with_file_name("Cargo.toml") {
@@ -475,19 +475,21 @@ fn markdown_reference_links_are_sorted() {
 #[test]
 fn markdown_reference_links_are_valid_and_used() {
     const CODE: &str = "`[^`]*`";
-    const CODE_BLOCK: &str = "```([^`]|`[^`]|``[^`])*```";
-    let ref_re = Regex::new(&format!(r"(?m){CODE}|{CODE_BLOCK}|\[([^\]]*)\]([^:]|$)")).unwrap();
+    const CODE_BLOCK: &str = "```(?:[^`]|`[^`]|``[^`])*```";
+    const LINK_TEXT: &str = r"(?:[^\[\]`\r\n]|`[^`\r\n]*`)*";
+    let ref_re = Regex::new(&format!(
+        r"(?m){CODE_BLOCK}|{CODE}|\[{LINK_TEXT}\]\[([^\]]+)\]|\[([^\]]+)\](?:[^:\(\[]|$)"
+    ))
+    .unwrap();
     let link_re = Regex::new(r"(?m)^\[([^\]]*)\]:").unwrap();
     for entry in walkdir(true).with_extension("md") {
         let entry = entry.unwrap();
         let path = entry.path();
         // smoelius: The ` ["\n```"] ` in `missing_doc_comment_llm`'s readme causes problems, and I
         // haven't found a good solution/workaround.
-        if entry.file_name() == "CHANGELOG.md"
-            || path.ends_with("examples/README.md")
-            || path
-                .components()
-                .any(|c| c == Component::Normal(OsStr::new("missing_doc_comment_llm")))
+        if path
+            .components()
+            .any(|c| c == Component::Normal(OsStr::new("missing_doc_comment_llm")))
         {
             continue;
         }
@@ -495,9 +497,9 @@ fn markdown_reference_links_are_valid_and_used() {
         let mut refs = ref_re
             .captures_iter(&markdown)
             .filter_map(|captures| {
-                // smoelius: 2 because 1 is the parenthesized expression in `CODE_BLOCK`.
                 captures
-                    .get(2)
+                    .get(1)
+                    .or_else(|| captures.get(2))
                     .map(|m| m.as_str().replace('\r', "").replace('\n', " "))
             })
             .collect::<Vec<_>>();

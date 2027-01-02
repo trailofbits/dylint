@@ -181,6 +181,6 @@ fn check_comment(cx: &LateContext<'_>, span: Span, comment_text: &str, filename:
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }

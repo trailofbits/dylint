@@ -265,6 +265,6 @@ fn skip_string_chars(char_indices: &mut std::str::CharIndices<'_>) -> Option<usi
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }

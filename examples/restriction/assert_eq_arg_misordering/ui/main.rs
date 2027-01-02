@@ -60,3 +60,6 @@ fn non_const_vec_of_non_const(x: Vec<u32>, y: u32) {
 fn vec_vec() {
     assert_eq!(vec![0], vec![1]);
 }
+
+//@check-pass
+//@compile-flags: -Aunused

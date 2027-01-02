@@ -81,10 +81,10 @@ mod tests {
     };
 
     #[test]
-    fn ui() {
+    fn ui() -> dylint_testing::Result<()> {
         let _lock = mutex::<maybe_return::Yes>();
 
-        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui")
     }
 
     #[test]

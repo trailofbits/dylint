@@ -39,3 +39,6 @@ fn baz() -> io::Result<()> {
     let _ = File::open("/nonexistent")?;
     Ok(())
 }
+
+//@check-pass
+//@compile-flags: -Aunused

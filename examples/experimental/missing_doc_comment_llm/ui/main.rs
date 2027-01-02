@@ -8,3 +8,6 @@ pub fn foo() {}
 
 /// Negative test.
 pub fn bar() {}
+
+//@check-pass
+//@compile-flags: -Aunused

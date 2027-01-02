@@ -9,3 +9,6 @@ impl Calculator {
         advance_chars();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

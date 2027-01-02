@@ -113,9 +113,9 @@ fn check(
 }
 
 #[test]
-fn ui() {
+fn ui() -> dylint_testing::Result<()> {
     dylint_testing::ui_test(
         env!("CARGO_PKG_NAME"),
         concat!(env!("CARGO_MANIFEST_DIR"), "/ui"),
-    );
+    )
 }

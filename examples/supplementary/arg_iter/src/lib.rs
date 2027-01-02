@@ -181,6 +181,6 @@ fn is_param_used_in_other_trait_args<'tcx>(
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }

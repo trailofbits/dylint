@@ -19,3 +19,6 @@ fn latest_predecessor() {
     first();
     second();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

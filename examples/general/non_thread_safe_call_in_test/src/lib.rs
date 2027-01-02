@@ -22,8 +22,6 @@ pub fn register_lints(_sess: &rustc_session::Session, lint_store: &mut rustc_lin
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui::Test::examples(env!("CARGO_PKG_NAME"))
-        .rustc_flags(["--test"])
-        .run();
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui::Test::examples(env!("CARGO_PKG_NAME")).run()
 }

@@ -71,6 +71,6 @@ impl<'tcx> LateLintPass<'tcx> for LocalRefCell {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }

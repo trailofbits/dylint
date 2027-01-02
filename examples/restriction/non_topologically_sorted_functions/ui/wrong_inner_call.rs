@@ -14,3 +14,6 @@ fn foo() {
 }
 
 fn bar() {}
+
+//@check-pass
+//@compile-flags: -Aunused

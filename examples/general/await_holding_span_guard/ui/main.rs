@@ -51,3 +51,6 @@ fn main() {
     bad_owned();
     bad_async_block_borrowed();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

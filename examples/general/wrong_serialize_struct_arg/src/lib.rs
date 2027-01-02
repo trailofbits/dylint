@@ -260,6 +260,6 @@ impl<'tcx> LateLintPass<'tcx> for WrongSerializeStructArg {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui")
 }

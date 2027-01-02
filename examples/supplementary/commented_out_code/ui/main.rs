@@ -48,3 +48,7 @@ fn single_identifier() {
 async fn async_fn() {
     // dbg!(x);
 }
+
+//@check-pass
+//@compile-flags: -Aunused
+//@edition: 2024

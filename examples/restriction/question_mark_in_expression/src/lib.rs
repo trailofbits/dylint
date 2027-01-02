@@ -104,11 +104,11 @@ fn get_filtered_ancestor<'hir>(
 }
 
 #[test]
-fn ui_example() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "clone");
+fn ui_example() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "clone")
 }
 
 #[test]
-fn ui_examples() {
-    dylint_testing::ui_test_examples(env!("CARGO_PKG_NAME"));
+fn ui_examples() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_examples(env!("CARGO_PKG_NAME"))
 }

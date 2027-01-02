@@ -36,3 +36,6 @@ fn main() {
     // With Iterator we need to call into_iter()
     bad(v.into_iter());
 }
+
+//@check-pass
+//@compile-flags: -Aunused

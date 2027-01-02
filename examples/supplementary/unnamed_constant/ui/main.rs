@@ -40,3 +40,6 @@ fn revised_heuristic() {
     x *= -16;
     x *= 16;
 }
+
+//@check-pass
+//@compile-flags: -Aunused

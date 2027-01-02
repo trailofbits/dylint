@@ -427,22 +427,22 @@ fn super_traits_of(tcx: ty::TyCtxt<'_>, trait_def_id: DefId) -> impl Iterator<It
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui")
 }
 
 #[test]
-fn ui_at_least_one_field() {
+fn ui_at_least_one_field() -> dylint_testing::Result<()> {
     dylint_testing::ui::Test::example(env!("CARGO_PKG_NAME"), "ui_at_least_one_field")
         .dylint_toml("derive_opportunity.at_least_one_field = true")
-        .run();
+        .run()
 }
 
 #[test]
-fn ui_ignore() {
+fn ui_ignore() -> dylint_testing::Result<()> {
     dylint_testing::ui::Test::example(env!("CARGO_PKG_NAME"), "ui_ignore")
         .dylint_toml(r#"derive_opportunity.ignore = ["serde_derive::Deserialize"]"#)
-        .run();
+        .run()
 }
 
 #[test]

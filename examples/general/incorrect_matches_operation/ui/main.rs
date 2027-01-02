@@ -37,3 +37,6 @@ fn false_positive() {
     let a = matches!(x, 1) | matches!(x, 2 if false);
     assert!(!a);
 }
+
+//@check-pass
+//@compile-flags: -Aunused

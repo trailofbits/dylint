@@ -121,3 +121,6 @@ trait OsStringOrBytes {}
 impl OsStringOrBytes for OsString {}
 impl OsStringOrBytes for Vec<u8> {}
 fn os_string_or_bytes(_: impl OsStringOrBytes) {}
+
+//@check-pass
+//@compile-flags: -Aunused

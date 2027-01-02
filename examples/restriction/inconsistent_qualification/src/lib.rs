@@ -322,6 +322,6 @@ fn path_to_string<'hir>(path: impl IntoIterator<Item = &'hir Symbol>) -> String 
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui")
 }

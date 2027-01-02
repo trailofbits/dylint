@@ -30,6 +30,9 @@ mod multiple_lifetime_uses {
     }
 }
 
+//@check-pass
+//@compile-flags: -Aunused
+
 mod redundant_reference {
     use rustc_hir::intravisit::Visitor;
     use rustc_lint::LateContext;

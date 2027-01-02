@@ -11,3 +11,6 @@ impl Calculator {
         self.first();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

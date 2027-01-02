@@ -81,3 +81,6 @@ fn main() {
 fn mut_test() {
     let _ = fs::read_dir(".").unwrap().next().unwrap();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

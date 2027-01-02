@@ -23,3 +23,6 @@ fn clone() -> Result<(), Error> {
     let _ = git2::Repository::clone(DYLINT_URL, tempfile::tempdir()?.path())?;
     Ok(())
 }
+
+//@check-pass
+//@compile-flags: -Aunused

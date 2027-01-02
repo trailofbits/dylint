@@ -1,7 +1,7 @@
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:4:14
    |
-LL |     println!("fn main() {{/n    println!(/"Hello, world!/");/n}}");
+LL |     println!("fn main() {{\n    println!(\"Hello, world!\");\n}}");
    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: `#[warn(unreadable_cooked_string_literal)]` on by default
@@ -15,49 +15,49 @@ LL ~ }}"#);
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:6:13
    |
-LL |     let _ = "newline /n, quote /", and backslash /";
+LL |     let _ = "newline \n, quote \", and backslash \\";
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
 help: use
    |
 LL ~     let _ = r#"newline 
-LL ~ , quote ", and backslash /"#;
+LL ~ , quote ", and backslash \"#;
    |
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:8:13
    |
-LL |     let _ = "zero quote /" hashes";
+LL |     let _ = "zero quote \" hashes";
    |             ^^^^^^^^^^^^^^^^^^^^^^ help: use: `r#"zero quote " hashes"#`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:9:13
    |
-LL |     let _ = "one quote #/" hash to the left";
+LL |     let _ = "one quote #\" hash to the left";
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `r#"one quote #" hash to the left"#`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:10:13
    |
-LL |     let _ = "one quote /"# hash to the right";
+LL |     let _ = "one quote \"# hash to the right";
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `r##"one quote "# hash to the right"##`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:11:13
    |
-LL |     let _ = "two quote ##/" hashes to the left";
+LL |     let _ = "two quote ##\" hashes to the left";
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `r#"two quote ##" hashes to the left"#`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:12:13
    |
-LL |     let _ = "two quote /"## hashes to the right";
+LL |     let _ = "two quote \"## hashes to the right";
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `r###"two quote "## hashes to the right"###`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:15:21
    |
-LL |     let _ = format!("roots = ['inner']/n{settings}");
+LL |     let _ = format!("roots = ['inner']\n{settings}");
    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
 help: use
@@ -69,7 +69,7 @@ LL ~ {settings}");
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:16:14
    |
-LL |     println!("{settings}/n/"quoted/"");
+LL |     println!("{settings}\n\"quoted\"");
    |              ^^^^^^^^^^^^^^^^^^^^^^^^
    |
 help: use
@@ -81,19 +81,19 @@ LL ~ "quoted""#);
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:17:26
    |
-LL |     let _ = vec![format!("nested /"{}/" macro", settings)];
+LL |     let _ = vec![format!("nested \"{}\" macro", settings)];
    |                          ^^^^^^^^^^^^^^^^^^^^^ help: use: `r#"nested "{}" macro"#`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:18:21
    |
-LL |     let _ = concat!("concat /"one/"", "concat /"two/"");
+LL |     let _ = concat!("concat \"one\"", "concat \"two\"");
    |                     ^^^^^^^^^^^^^^^^ help: use: `r#"concat "one""#`
 
 warning: cooked string literal that would be more readable raw
   --> $DIR/main.rs:18:39
    |
-LL |     let _ = concat!("concat /"one/"", "concat /"two/"");
+LL |     let _ = concat!("concat \"one\"", "concat \"two\"");
    |                                       ^^^^^^^^^^^^^^^^ help: use: `r#"concat "two""#`
 
 warning: 12 warnings emitted

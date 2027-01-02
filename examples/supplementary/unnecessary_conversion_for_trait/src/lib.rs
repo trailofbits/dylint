@@ -392,7 +392,7 @@ mod ui {
 
     #[cfg_attr(dylint_lib = "general", expect(non_thread_safe_call_in_test))]
     #[test]
-    fn general() {
+    fn general() -> dylint_testing::Result<()> {
         let _lock = MUTEX.lock().unwrap();
         let _var = VarGuard::set("COVERAGE", "1");
 
@@ -401,7 +401,7 @@ mod ui {
         let path = coverage_path("general");
         remove_file(&path).unwrap_or_default();
 
-        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "general");
+        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "general")?;
 
         let mut combined_watchlist = WATCHED_TRAITS
             .iter()
@@ -421,10 +421,11 @@ mod ui {
         }
 
         assert_eq!(combined_watchlist.len(), coverage_lines.len());
+        Ok(())
     }
 
     #[test]
-    fn check_inherents() {
+    fn check_inherents() -> dylint_testing::Result<()> {
         let _lock = MUTEX.lock().unwrap();
         let _var = VarGuard::set("CHECK_INHERENTS", "1");
 
@@ -432,49 +433,57 @@ mod ui {
 
         let tempdir = tempdir().unwrap();
 
-        write(tempdir.path().join("main.rs"), "fn main() {}").unwrap();
+        write(
+            tempdir.path().join("main.rs"),
+            concat!(
+                "fn main() {}\n",
+                "//@check-pass\n",
+                "//@compile-flags: -Aunused\n"
+            ),
+        )
+        .unwrap();
 
-        dylint_testing::ui_test(env!("CARGO_PKG_NAME"), &tempdir);
+        dylint_testing::ui_test(env!("CARGO_PKG_NAME"), &tempdir)
     }
 
     #[test]
-    fn false_positive() {
+    fn false_positive() -> dylint_testing::Result<()> {
         let _lock = MUTEX.lock().unwrap();
 
         assert!(!enabled("COVERAGE"));
         assert!(!enabled("CHECK_INHERENTS"));
 
-        dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui/false_positive");
+        dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui/false_positive")
     }
 
     #[test]
-    fn macro_expansion() {
+    fn macro_expansion() -> dylint_testing::Result<()> {
         let _lock = MUTEX.lock().unwrap();
 
         assert!(!enabled("COVERAGE"));
         assert!(!enabled("CHECK_INHERENTS"));
 
-        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "macro_expansion");
+        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "macro_expansion")
     }
 
     #[test]
-    fn unnecessary_to_owned() {
+    fn unnecessary_to_owned() -> dylint_testing::Result<()> {
         let _lock = MUTEX.lock().unwrap();
 
         assert!(!enabled("COVERAGE"));
         assert!(!enabled("CHECK_INHERENTS"));
 
-        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "unnecessary_to_owned");
+        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "unnecessary_to_owned")
     }
 
     #[test]
-    fn vec() {
+    fn vec() -> dylint_testing::Result<()> {
         let _lock = MUTEX.lock().unwrap();
 
         assert!(!enabled("COVERAGE"));
         assert!(!enabled("CHECK_INHERENTS"));
 
-        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "vec");
+        dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "vec")
     }
 
     // smoelius: `VarGuard` is from the following with the use of `option` added:

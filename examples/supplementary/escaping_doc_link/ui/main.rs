@@ -6,7 +6,7 @@
 
 //! [self with section]: ../escaping_doc_link#what-it-does
 
-//! [url]: https://github.com/Manishearth/compiletest-rs
+//! [url]: https://github.com/oli-obk/ui_test
 
 //! [intra-doc link]: crate::register_lints
 
@@ -15,3 +15,6 @@
 //! [main]: fn@main
 
 fn main() {}
+
+//@check-pass
+//@compile-flags: -Aunused

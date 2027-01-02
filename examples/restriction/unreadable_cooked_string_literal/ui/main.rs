@@ -30,3 +30,6 @@ fn main() {
     let _ = format!("{settings}\n");
     let _ = format!("escaped char (\x41) that is not \n, \", or \\ {settings}");
 }
+
+//@check-pass
+//@compile-flags: -Aunused

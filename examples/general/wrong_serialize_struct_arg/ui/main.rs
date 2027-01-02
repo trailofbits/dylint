@@ -313,3 +313,6 @@ mod test_serialize_tuple {
         }
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

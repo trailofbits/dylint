@@ -12,3 +12,6 @@ mod inner_attribute {
         assert_eq!("a".is_empty(), false);
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

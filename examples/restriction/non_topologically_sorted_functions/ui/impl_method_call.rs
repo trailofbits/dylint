@@ -11,3 +11,6 @@ impl Calculator {
         self.helper();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

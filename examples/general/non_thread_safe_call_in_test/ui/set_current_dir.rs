@@ -25,3 +25,6 @@ mod tests {
         std::env::set_current_dir("/").unwrap();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

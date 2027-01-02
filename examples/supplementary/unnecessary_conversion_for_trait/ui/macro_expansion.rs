@@ -27,3 +27,6 @@ fn main() {
     }
     let _ = Command::new(borrow_path!(path: Path::new("cargo-dylint")));
 }
+
+//@check-pass
+//@compile-flags: -Aunused

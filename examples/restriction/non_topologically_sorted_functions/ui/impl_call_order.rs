@@ -12,3 +12,6 @@ impl Calculator {
 
     fn first(&self) {}
 }
+
+//@check-pass
+//@compile-flags: -Aunused

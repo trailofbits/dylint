@@ -27,3 +27,6 @@ impl<'tcx> rustc_lint::LateLintPass<'tcx> for LintPass {
 }
 
 fn main() {}
+
+//@check-pass
+//@compile-flags: -Aunused

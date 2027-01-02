@@ -97,3 +97,6 @@ mod same_mod {
         let bar = foo();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

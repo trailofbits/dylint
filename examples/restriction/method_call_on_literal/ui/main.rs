@@ -34,3 +34,6 @@ fn main() {
     }
     let _ = check!();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

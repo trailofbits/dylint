@@ -17,3 +17,6 @@ fn second() {
 fn third() {
     first();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

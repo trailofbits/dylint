@@ -7,3 +7,6 @@ fn set_var() {
     }
     std::process::Command::new("env").status().unwrap();
 }
+
+//@check-pass
+//@compile-flags: -Aunused

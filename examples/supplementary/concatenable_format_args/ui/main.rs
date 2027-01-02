@@ -46,3 +46,6 @@ fn should_not_lint() {
     // `concat!` is already used; the lint should never fire on `concat!` itself.
     let _: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/foo");
 }
+
+//@check-pass
+//@compile-flags: -Aunused

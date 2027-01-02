@@ -555,29 +555,26 @@ struct Violation {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }
 
 // False negative: `bar` has an attribute macro and appears before its caller, `foo`.
 #[test]
-fn ui_attr() {
-    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui_attr");
+fn ui_attr() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test_example(env!("CARGO_PKG_NAME"), "ui_attr")
 }
 
 #[test]
-fn ui_ignore_test_functions() {
-    dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui_ignore_test_functions")
-        .rustc_flags(["--test"])
-        .run();
+fn ui_ignore_test_functions() -> dylint_testing::Result<()> {
+    dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui_ignore_test_functions").run()
 }
 
 #[test]
-fn ui_check_test_functions() {
+fn ui_check_test_functions() -> dylint_testing::Result<()> {
     dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui_check_test_functions")
-        .rustc_flags(["--test"])
         .dylint_toml("non_topologically_sorted_functions.check_test_functions = true")
-        .run();
+        .run()
 }
 
 #[test]

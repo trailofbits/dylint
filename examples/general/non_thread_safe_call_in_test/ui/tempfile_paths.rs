@@ -56,3 +56,6 @@ mod tests {
         std::fs::write(tempdir.path().join("helper"), "value").unwrap();
     }
 }
+
+//@check-pass
+//@compile-flags: -Aunused

@@ -253,13 +253,13 @@ impl<'tcx> Visitor<'tcx> for LifetimeUses {
 }
 
 #[test]
-fn ui() {
-    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui");
+fn ui() -> dylint_testing::Result<()> {
+    dylint_testing::ui_test(env!("CARGO_PKG_NAME"), "ui")
 }
 
 #[cfg_attr(dylint_lib = "supplementary", expect(commented_out_code))]
 #[test]
-fn ui_no_lifetime_check() {
+fn ui_no_lifetime_check() -> dylint_testing::Result<()> {
     // smoelius: For some reason, the diagnostic messages are printed in a different order on Linux
     // than on Mac and Windows.
     // smoelius: However, the current workaround should allow the tests to succeed on all platforms.
@@ -269,7 +269,7 @@ fn ui_no_lifetime_check() {
 
     dylint_testing::ui::Test::src_base(env!("CARGO_PKG_NAME"), "ui_no_lifetime_check")
         .dylint_toml("redundant_reference.lifetime_check = false")
-        .run();
+        .run()
 }
 
 #[test]
