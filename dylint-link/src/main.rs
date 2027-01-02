@@ -18,8 +18,17 @@ use not_windows::{default_linker, output_path};
 fn main() -> Result<()> {
     env_logger::init();
 
-    let linker = linker()?;
     let args: Vec<String> = args().collect();
+    if args.len() == 2 && matches!(args[1].as_str(), "-h" | "--help") {
+        println!("dylint-link - linker wrapper for Dylint");
+        println!();
+        println!("Usage: dylint-link [LINKER_ARGUMENTS]...");
+        println!();
+        println!("Linker arguments are forwarded to the configured linker.");
+        return Ok(());
+    }
+
+    let linker = linker()?;
 
     let mut command = Command::new(&linker);
     // `rust-lld` and `lld` are generic LLD drivers: they need to be told which
